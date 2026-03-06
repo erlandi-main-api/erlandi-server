@@ -1,33 +1,33 @@
 # 🤖 Erlandi Server Bot — v9.4
 
-Bot Telegram multifungsi berbasis Pyrogram dengan dukungan multi AI, manajemen grup, tools, dan fitur wibu.
+Bot Telegram multifungsi berbasis Pyrogram dengan dukungan multi AI, manajemen grup, tools, wibu, dan music downloader.
 
 ---
 
 ## ✨ Fitur Utama
 
-- 🤖 **Multi AI** — Gemini, GPT-5 Nano, Llama, Qwen, DeepSeek dengan auto-rotate API
-- 🌸 **Wibu Zone** — Anime, manga, waifu, quote
+- 🤖 **Multi AI** — Gemini, GPT-5 Nano, Llama, Qwen, DeepSeek dengan auto-rotate API key
+- 🌸 **Wibu Zone** — Anime, manga, waifu, quote anime
 - 🎵 **Music Downloader** — Search & download MP3/MP4 via yt-dlp
 - 📥 **Media Downloader** — YouTube, Instagram, TikTok
-- 🛠 **Tools** — TTS, translate, weather, speedtest, QR, screenshot, dll
-- 👥 **Group Admin** — Kick, ban, mute, warn, antilink, welcome, dll
-- ⚙️ **Settings Panel** — Kelola API keys Gemini/CF/GPT langsung dari Telegram
+- 🛠 **Tools** — TTS, translate, weather, speedtest, QR, screenshot, dan lainnya
+- 👥 **Group Admin** — Kick, ban, mute, warn, antilink, welcome, dan lainnya
+- ⚙️ **Settings Panel** — Kelola API keys Gemini/CF/GPT & ganti model langsung dari Telegram
 
 ---
 
 ## 📋 Persyaratan
 
 - Python 3.10+
-- pip packages: `pyrogram`, `tgcrypto`, `yt-dlp`, `aiohttp`
-- `ffmpeg` (untuk konversi audio)
-- `curl`, `dd` (untuk speedtest)
+- Termux / Linux / VPS
+- Package: `pyrogram`, `tgcrypto`, `yt-dlp`, `aiohttp`
+- `ffmpeg` untuk konversi audio TTS & music
 
 ---
 
 ## 🚀 Instalasi
 
-### 1. Clone / Upload
+### 1. Siapkan folder
 
 ```bash
 mkdir -p ~/s/sh1
@@ -38,8 +38,13 @@ cd ~/s/sh1
 ### 2. Install dependencies
 
 ```bash
-pip install pyrogram tgcrypto yt-dlp aiohttp --break-system-packages
-apt install ffmpeg -y   # atau yum install ffmpeg
+pip install pyrogram tgcrypto yt-dlp aiohttp requests --break-system-packages
+```
+
+Di Termux:
+```bash
+pkg install ffmpeg python
+pip install pyrogram tgcrypto yt-dlp aiohttp requests
 ```
 
 ### 3. Set environment variables
@@ -51,7 +56,7 @@ export BOT_TOKEN=your_bot_token
 export OWNER_ID=your_telegram_id
 ```
 
-Atau edit langsung di `bot.py` baris 13-16.
+Atau edit langsung di `bot.py` baris 13–17.
 
 ### 4. Jalankan
 
@@ -68,9 +73,17 @@ chmod +x bot.sh
 
 ---
 
-## ⚙️ Konfigurasi
+## ⚙️ Konfigurasi API
 
-### File konfigurasi (otomatis dibuat):
+Semua API key dikelola lewat panel `/settings` di Telegram (owner only):
+
+- **Gemini API** — Tambah, hapus, cek, ganti key aktif
+- **Cloudflare AI** — Tambah account ID + token, kelola akun
+- **GPT API** — Tambah, hapus, cek, ganti key aktif
+- **Ganti Model** — Pilih versi model untuk setiap AI
+
+File konfigurasi (dibuat otomatis):
+
 | File | Isi |
 |------|-----|
 | `gemini_apis.json` | Daftar Gemini API keys |
@@ -79,16 +92,12 @@ chmod +x bot.sh
 | `config.json` | Model aktif & pengaturan |
 | `sudo.json` | Daftar sudo users |
 
-### Tambah API key:
-- **Gemini**: `/apiplus <key>` atau via `/settings`
-- **CF AI**: `/cfapiplus <account_id> <token>` atau via `/settings`
-- **GPT**: `/gptplus <key>` atau via `/settings`
-
 ---
 
-## 📱 Commands Lengkap
+## 📱 Daftar Command
 
 ### 🤖 AI
+
 | Command | Deskripsi |
 |---------|-----------|
 | `/ai <tanya>` | Chat dengan Gemini 2.5 Flash |
@@ -96,13 +105,20 @@ chmod +x bot.sh
 | `/llama <tanya>` | Chat dengan Llama 3.3 70B |
 | `/qwen <tanya>` | Chat dengan Qwen 3 30B |
 | `/deepseek <tanya>` | Chat dengan DeepSeek R1 |
-| `/aiclr` `/gptclr` | Hapus riwayat chat |
+| `/aiclr` | Hapus riwayat chat Gemini |
+| `/gptclr` | Hapus riwayat chat GPT |
 | `/ai_person <persona>` | Set persona untuk semua AI |
 | `/gpt_person <persona>` | Set persona khusus GPT |
+| `/llama_person <persona>` | Set persona khusus Llama |
+| `/qwen_person <persona>` | Set persona khusus Qwen |
+| `/deepseek_person <persona>` | Set persona khusus DeepSeek |
 
-> Tambah `s` sebelum teks untuk jawaban suara: `/ai s halo`
+> Tambah `s` setelah command untuk jawaban suara: `/ai s jelaskan fotosintesis`
+> Reply foto + `/gpt jelaskan ini` untuk analisis gambar
+> Reply file kode + `/gpt review ini` untuk review kode
 
 ### 🌸 Wibu
+
 | Command | Deskripsi |
 |---------|-----------|
 | `/anime <judul>` | Info & synopsis anime |
@@ -110,127 +126,179 @@ chmod +x bot.sh
 | `/waifu [kategori]` | Random waifu image |
 | `/quote` | Quote anime random |
 
+Kategori waifu: `waifu`, `maid`, `shinobu`, `megumin`, `uniform`, `oppai`
+
 ### 🎵 Music
+
 | Command | Deskripsi |
 |---------|-----------|
-| `/music <judul>` | Cari & download lagu |
-| `/music <judul> - <artis>` | Cari lebih spesifik |
+| `/music <judul>` | Cari lagu & pilih download |
+| `/lagu <judul>` | Alias music |
+
+Hasil pencarian muncul sebagai tombol pilihan. Klik untuk download **MP3** atau **MP4**.
+
+### 📥 Download
+
+| Command | Deskripsi |
+|---------|-----------|
+| `/yt <url>` | Download YouTube (MP3/360p/720p/1080p) |
+| `/ig <url>` | Download Instagram |
+| `/tt <url>` | Download TikTok |
 
 ### 🛠 Tools
+
 | Command | Deskripsi |
 |---------|-----------|
 | `/tts <teks>` | Text to Speech |
-| `/translate <lang> <teks>` | Terjemahan |
+| `/translate <lang> <teks>` | Terjemahkan teks |
 | `/weather <kota>` | Info cuaca |
 | `/speedtest` | Speed test internet |
 | `/ss <url>` | Screenshot website |
 | `/qr <teks>` | Generate QR code |
-| `/carbon <kode>` | Code → gambar |
-| `/paste <teks>` | Upload ke Telegraph |
+| `/carbon <kode>` | Kode jadi gambar |
+| `/paste <teks>` | Upload teks ke Telegraph |
 | `/calc <ekspresi>` | Kalkulator |
 | `/short <url>` | Shorten URL |
 | `/decode <teks>` | Decode base64 |
+| `/sticker` | Foto jadi stiker (reply) |
+| `/toimg` | Stiker jadi foto (reply) |
 
-### 📥 Download
-| Command | Deskripsi |
-|---------|-----------|
-| `/yt <url>` | YouTube (MP3/360p/720p/1080p) |
-| `/ig <url>` | Instagram |
-| `/tt <url>` | TikTok |
+### 🔍 Search & Info
 
-### 🔍 Search
 | Command | Deskripsi |
 |---------|-----------|
 | `/github <user>` | Profil GitHub |
-| `/github <user/repo>` | Info repo |
-| `/crypto <coin>` | Harga crypto |
+| `/github <user/repo>` | Info repo GitHub |
+| `/ghrepo <keyword>` | Cari repo GitHub |
+| `/crypto <coin>` | Harga cryptocurrency |
 | `/kurs <from> <to>` | Kurs mata uang |
-| `/ip <IP/domain>` | Info IP |
+| `/ip <IP/domain>` | Info IP atau domain |
 | `/whois <domain>` | WHOIS lookup |
+| `/dns <domain>` | Cek DNS records |
 | `/news [topik]` | Berita terkini |
-| `/ml <id> <zone>` | Stats MLBB |
+| `/map <lokasi>` | Cari lokasi di maps |
+| `/username <nama>` | Cek username di semua platform |
+| `/emailcheck <email>` | Validasi email |
+| `/ml <id> <zone>` | Stats Mobile Legends |
 | `/ff <uid>` | Stats Free Fire |
 
 ### 🎭 Fun
+
 | Command | Deskripsi |
 |---------|-----------|
 | `/hack <target>` | Animasi hacking |
-| `/ship @user1 @user2` | Ship compatibility |
-| `/rate` | Rate random |
+| `/ship @user1 @user2` | Ship compatibility dua user |
+| `/rate` | Rate user random |
 | `/iq` | Test IQ random |
 | `/truth` | Pertanyaan truth |
 | `/dare` | Tantangan dare |
 | `/meme` | Random meme |
 | `/joke` | Random joke |
 | `/slap` | Tampar user (reply) |
-| `/afk [alasan]` | Set AFK |
+| `/afk [alasan]` | Set status AFK |
+| `/afkoff` | Matikan status AFK |
 
 ### 👥 Group Admin
-| Command | Deskripsi |
-|---------|-----------|
-| `/kick` | Kick user (reply) |
-| `/ban` `/unban` | Ban/unban user |
-| `/mute` `/unmute` | Bisukan user |
-| `/warn` | Beri peringatan |
-| `/warns` | Lihat peringatan |
-| `/promote` `/demote` | Atur admin |
-| `/pin` `/unpin` | Pin pesan |
-| `/purge` | Hapus banyak pesan |
-| `/welcome <pesan>` | Set welcome message |
-| `/antilink on/off` | Toggle anti link |
 
-### 👑 Owner Only
 | Command | Deskripsi |
 |---------|-----------|
-| `/admin` | Panel status bot |
+| `/kick` | Kick member (reply, butuh admin) |
+| `/ban` | Ban member (reply, butuh admin) |
+| `/unban` | Unban member |
+| `/mute` | Bisukan member (reply, butuh admin) |
+| `/unmute` | Aktifkan kembali member |
+| `/warn` | Beri peringatan (reply, butuh admin) |
+| `/warns` | Lihat peringatan user |
+| `/resetwarn` | Reset peringatan |
+| `/promote` | Jadikan admin (reply) |
+| `/demote` | Cabut admin (reply) |
+| `/pin` | Pin pesan (reply, butuh admin) |
+| `/unpin` | Unpin pesan |
+| `/purge` | Hapus banyak pesan (reply) |
+| `/del` | Hapus 1 pesan (reply) |
+| `/welcome <pesan>` | Set pesan welcome |
+| `/goodbye <pesan>` | Set pesan goodbye |
+| `/antilink on/off` | Toggle anti link |
+| `/id` | Lihat ID user/grup/pesan |
+| `/info` | Info detail user (reply) |
+
+### 👑 Owner & Sudo
+
+| Command | Deskripsi |
+|---------|-----------|
+| `/admin` | Panel status & info bot |
 | `/restart` | Restart bot |
-| `/update` | Update bot.py (kirim file) |
-| `/broadcast <pesan>` | Kirim ke semua user |
+| `/update` | Update bot.py (kirim file .py) |
+| `/broadcast <pesan>` | Kirim pesan ke semua user |
 | `/addsudo <id>` | Tambah sudo user |
-| `/settings` | Panel pengaturan API & model |
-| `/run <cmd>` | Jalankan shell command |
+| `/delsudo <id>` | Hapus sudo user |
+| `/sudolist` | Lihat daftar sudo |
+| `/settings` | Panel kelola API & model AI |
+| `/cancel` | Batalkan aksi pending |
+| `/r <cmd>` | Jalankan shell command |
+| `/ls [path]` | List isi direktori |
+| `/cat <file>` | Baca isi file |
+| `/ps` | Lihat proses berjalan |
+| `/kill <pid>` | Kill proses |
+| `/env` | Lihat environment variables |
+| `/upload` | Upload file ke server |
+| `/alive` | Cek status & uptime bot |
+| `/ping` | Cek ping bot |
 
 ---
 
-## 🔧 Struktur Bot
+## 🔧 Struktur File
 
 ```
 ~/s/sh1/
-├── bot.py              # File utama
-├── bot.sh              # Script runner
-├── gemini_apis.json    # Gemini keys
-├── cf_apis.json        # CF API
-├── gpt_apis.json       # GPT keys
-├── config.json         # Konfigurasi
-├── sudo.json           # Sudo users
-└── bot.log             # Log file
+├── bot.py              # File utama bot
+├── bot.sh              # Script runner & installer
+├── gemini_apis.json    # Gemini API keys (auto)
+├── cf_apis.json        # Cloudflare API (auto)
+├── gpt_apis.json       # GPT API keys (auto)
+├── config.json         # Konfigurasi model (auto)
+├── sudo.json           # Sudo users (auto)
+└── bot.log             # Log file (auto)
 ```
 
 ---
 
-## 📝 Catatan
+## 📝 Catatan Penting
 
-- Bot hanya merespons command dengan prefix `/`
-- Di grup, bot merespons semua member
-- Di PM, semua fitur tersedia
-- Owner ID harus diset di environment variable `OWNER_ID`
-- Auto-rotate API: jika satu key limit/error, otomatis pindah ke key berikutnya
+- Bot merespons command dengan prefix `/`
+- Di grup, semua member bisa pakai command user
+- Owner ID wajib diset via environment variable `OWNER_ID`
+- **Auto-rotate API**: jika satu key limit/error, otomatis pindah ke key berikutnya
+- Semua file JSON dibuat otomatis saat pertama kali dijalankan
+- Jangan upload file `*.json` ke GitHub karena berisi API key
 
 ---
 
 ## 🆘 Troubleshooting
 
-**Bot tidak merespons di grup:**
-- Pastikan bot sudah di-add sebagai member grup
-- Cek log: `tail -f ~/s/sh1/bot.log`
+**Bot tidak merespons:**
+```bash
+tail -f ~/s/sh1/bot.log
+```
 
-**AI error:**
-- Cek status API: `/settings` → Cek Semua API
-- Tambah key baru jika semua limit
+**AI error / semua key limit:**
+- Buka `/settings` di Telegram → Cek Semua API
+- Tambah key baru lewat panel Settings
 
 **Download gagal:**
-- Update yt-dlp: `pip install -U yt-dlp`
+```bash
+pip install -U yt-dlp
+```
+
+**Restart bot:**
+```bash
+# Via Telegram
+/restart
+
+# Via terminal
+./bot.sh restart
+```
 
 ---
 
-*Erlandi Server Bot v9.4 — Built with Pyrogram & ❤️*
+*Erlandi Server Bot v9.4 — Built with Pyrogram*
