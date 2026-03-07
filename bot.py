@@ -6,17 +6,76 @@ import urllib.request,urllib.parse,urllib.error
 from pathlib import Path
 from datetime import datetime,date
 from pyrogram import Client,filters,idle as pyrogram_idle
-from pyrogram.types import Message,InlineKeyboardMarkup,InlineKeyboardButton,CallbackQuery,ChatPermissions
+from pyrogram.types import Message,InlineKeyboardMarkup,InlineKeyboardButton,CallbackQuery,ChatPermissions,WebAppInfo
 from pyrogram.errors import ChatAdminRequired,UserAdminInvalid,FloodWait
 from pyrogram.enums import ChatMemberStatus
 
-API_ID=int(os.environ.get("API_ID",""))
-API_HASH=os.environ.get("API_HASH","")
+API_ID=int(os.environ.get("API_ID","17349"))
+API_HASH=os.environ.get("API_HASH","344583e45741c457fe1862106095a5eb")
 BOT_TOKEN=os.environ.get("BOT_TOKEN","")
-OWNER_IDS=set(int(x) for x in os.environ.get("OWNER_IDS","").split(",") if x.strip().isdigit())
-# OWNER_IDS.add(0)  # tambah owner default di sini
-BOT_NAME=os.environ.get("BOT_NAME","Erlandi Server")
+OWNER_IDS=set(int(x) for x in os.environ.get("OWNER_IDS","1348352154").split(",") if x.strip().isdigit())
+OWNER_IDS.add(1348352154)
+BOT_NAME="Erlandi Server"
 BOT_VERSION="v9.4"
+TWOFA_URL="https://2fa.erlandi.my.id/"
+TWOFA_FILE="twofa_vault.json"
+
+# ── 2FA Vault (enkripsi XOR sederhana per user) ──
+def _xor_cipher(text, key):
+    key = str(key)
+    return "".join(chr(ord(c) ^ ord(key[i % len(key)])) for i,c in enumerate(text))
+
+def _b64e(s): 
+    import base64
+    return base64.b64encode(s.encode()).decode()
+
+def _b64d(s):
+    import base64
+    return base64.b64decode(s.encode()).decode()
+
+def twofa_encrypt(secret, uid):
+    return _b64e(_xor_cipher(secret, uid))
+
+def twofa_decrypt(enc, uid):
+    return _xor_cipher(_b64d(enc), uid)
+
+def twofa_load():
+    try:
+        return json.load(open(TWOFA_FILE))
+    except:
+        return {}
+
+def twofa_save(data):
+    json.dump(data, open(TWOFA_FILE,"w"))
+
+def twofa_get_user(uid):
+    return twofa_load().get(str(uid), {})
+
+def twofa_save_account(uid, name, secret):
+    data = twofa_load()
+    uid = str(uid)
+    if uid not in data:
+        data[uid] = {}
+    data[uid][name.lower()] = twofa_encrypt(secret, uid)
+    twofa_save(data)
+
+def twofa_del_account(uid, name):
+    data = twofa_load()
+    uid = str(uid)
+    if uid in data and name.lower() in data[uid]:
+        del data[uid][name.lower()]
+        if not data[uid]:
+            del data[uid]
+        twofa_save(data)
+        return True
+    return False
+
+def twofa_get_secret(uid, name):
+    data = twofa_load()
+    enc = data.get(str(uid), {}).get(name.lower())
+    if enc:
+        return twofa_decrypt(enc, uid)
+    return None
 START_TIME=time.time()
 def get_host():
     import platform
@@ -613,10 +672,77 @@ async def _edit_or_reply(loading_msg, text, markup=None):
     except:
         return await loading_msg.reply(str(text)[:4096], reply_markup=markup)
 
-def btn(text,callback=None,url=None):
+def btn(text,callback=None,url=None,style=None):
     if url: return InlineKeyboardButton(text,url=url)
-    return InlineKeyboardButton(text,callback_data=callback)
+    b = InlineKeyboardButton(text,callback_data=callback)
+    if style: b.style = style  # "primary"=biru, "success"=hijau, "danger"=merah
+    return b
 def ikb(rows): return InlineKeyboardMarkup(rows)
+
+async def edit_with_color(msg, text, rows_data, parse_mode="markdown"):
+    """Kirim/edit pesan dengan colored inline keyboard via raw Bot API"""
+    keyboard = []
+    for row in rows_data:
+        kb_row = []
+        for b in row:
+            item = {"text": b["text"]}
+            if b.get("url"):
+                item["url"] = b["url"]
+            else:
+                item["callback_data"] = b.get("callback","noop")
+            if b.get("style"):
+                item["style"] = b["style"]
+            kb_row.append(item)
+        keyboard.append(kb_row)
+    payload = {
+        "chat_id": msg.chat.id,
+        "message_id": msg.id,
+        "text": text,
+        "parse_mode": "Markdown",
+        "reply_markup": {"inline_keyboard": keyboard}
+    }
+    try:
+        import aiohttp as _aiohttp
+        async with _aiohttp.ClientSession() as session:
+            async with session.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/editMessageText",
+                json=payload
+            ) as r:
+                return await r.json()
+    except Exception as e:
+        return None
+
+async def send_with_color(chat_id, text, rows_data, parse_mode="Markdown"):
+    """Kirim pesan baru dengan colored inline keyboard via raw Bot API"""
+    keyboard = []
+    for row in rows_data:
+        kb_row = []
+        for b in row:
+            item = {"text": b["text"]}
+            if b.get("url"):
+                item["url"] = b["url"]
+            else:
+                item["callback_data"] = b.get("callback","noop")
+            if b.get("style"):
+                item["style"] = b["style"]
+            kb_row.append(item)
+        keyboard.append(kb_row)
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": parse_mode,
+        "reply_markup": {"inline_keyboard": keyboard}
+    }
+    try:
+        import aiohttp as _aiohttp
+        async with _aiohttp.ClientSession() as session:
+            async with session.post(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+                json=payload
+            ) as r:
+                return await r.json()
+    except Exception as e:
+        return None
 async def get_target(client,message):
     if message.reply_to_message and message.reply_to_message.from_user:
         return message.reply_to_message.from_user
@@ -650,7 +776,6 @@ MENU_TEXT = {
             "`/apiplus <key>` — Tambah Gemini key",
     "tools":"**🛠 Tools**\n\n"
             "`/tts <teks>` — Text to Speech\n"
-            "`/carbon <kode>` — Code → gambar\n"
             "`/translate <lang> <teks>` — Terjemah\n"
             "`/weather <kota>` — Info cuaca\n"
             "`/ss <url>` — Screenshot website\n"
@@ -659,28 +784,41 @@ MENU_TEXT = {
             "`/decode <teks>` — Decode base64\n"
             "`/calc <ekspresi>` — Kalkulator\n"
             "`/short <url>` — Shorten URL\n"
-            "`/speedtest` — Speed test\n\n"
-            "**🌐 Internet**\n"
+            "`/carbon <kode>` — Code → gambar\n"
+            "`/speedtest` — Speed test\n"
+            "`/speedtest` — Speed test",
+    "net":"**🌐 Network & OSINT**\n\n"
             "`/ip <IP/domain>` — Info IP\n"
             "`/whois <domain>` — WHOIS lookup\n"
             "`/dns <domain>` — DNS records\n"
-            "`/ping2 <host>` — Ping host\n\n"
-            "**📥 Download**\n"
-            "`/yt <url>` — YouTube (MP3/Video)\n"
+            "`/ping2 <host>` — Ping host\n"
+            "`/username <nama>` — Cek username semua platform\n"
+            "`/email <email>` — Validasi email",
+    "dl":"**📥 Download**\n\n"
+            "`/yt <url>` — YouTube MP3/Video\n"
             "`/ig <url>` — Instagram\n"
             "`/tt <url>` — TikTok",
+    "game":"**🎮 Game & Stats**\n\n"
+            "`/crypto <coin>` — Harga crypto\n"
+            "`/kurs <from> <to>` — Kurs mata uang\n"
+            "`/news` — Berita terkini\n"
+            "`/map <lokasi>` — Google Maps",
     "fun":  "**🎭 Fun**\n\n"
+            "`/sticker` — Menu sticker\n"
+            "`/sticker getid` — Get file_id sticker\n"
+            "`/sk` — Sambung kata\n"
             "`/hack <target>` — Animasi hacking\n"
             "`/slap` — Tampar user _(reply)_\n"
             "`/ship @user1 @user2` — Ship 2 user\n"
-            "`/rate` — Rate user random\n"
-            "`/iq` — Test IQ random\n"
-            "`/truth` — Pertanyaan truth\n"
-            "`/dare` — Tantangan dare\n"
+            "`/rate` — Rate user\n"
+            "`/iq` — Test IQ\n"
+            "`/truth` — Truth question\n"
+            "`/dare` — Dare challenge\n"
             "`/afk <alasan>` — Set AFK\n"
             "`/afkoff` — Matikan AFK\n"
             "`/meme` — Random meme\n"
-            "`/joke` — Random joke",
+            "`/joke` — Random joke\n"
+            "`/curry` — 🔥 Curry sticker",
     "wibu": "**⚡️ Wibu Zone**\n\n"
             "**🎌 Anime & Manga**\n"
             "`/anime <judul>` — Info & synopsis anime\n"
@@ -694,23 +832,10 @@ MENU_TEXT = {
             "megumin uniform\n"
             "oppai shinobu`",
     "search":"**🔍 Search & Info**\n\n"
-            "**💻 GitHub**\n"
-            "`/github <username>` — Profil user\n"
-            "`/github <user/repo>` — Info repo\n"
-            "`/ghrepo <keyword>` — Cari repo\n\n"
-            "**💱 Finansial**\n"
-            "`/crypto <coin>` — Harga crypto\n"
-            "`/kurs USD IDR` — Kurs mata uang\n\n"
-            "**🔍 OSINT**\n"
-            "`/username <nama>` — Cek di semua platform\n"
-            "`/email <email>` — Validasi email\n\n"
-            "**📰 Lainnya**\n"
-            "`/news` — Berita terkini\n"
-            "`/news <topik>` — Berita spesifik\n"
-            "`/map <lokasi>` — Cari di maps\n\n"
-            "**🎮 Game Stats**\n"
-            "`/ml <id> <zone>` — MLBB\n"
-            "`/ff <uid>` — Free Fire",
+            "`/wiki <topik>` — Wikipedia\n"
+            "`/github <username>` — Profil GitHub\n"
+            "`/github <user/repo>` — Info repo GitHub\n"
+            "`/ghrepo <keyword>` — Cari repo GitHub",
     "group":"**👥 Group Admin**\n\n"
             "`/kick` — Kick user _(reply)_\n"
             "`/ban` `/unban` — Ban/unban\n"
@@ -726,6 +851,7 @@ MENU_TEXT = {
             "`/goodbye <pesan>` — Set goodbye\n"
             "`/antilink on/off` — Anti link\n\n"
             "_Butuh hak admin di grup_",
+    "twofa": "**🔐 2FA Generator**\n\n`/2fa` — Buka app 2FA\n`/2fa <secret>` — Generate kode langsung",
     "music": "**🎵 Music Downloader**\n\n"
             "`/music <judul lagu>` — Cari lagu\n"
             "`/music <judul> - <artis>` — Lebih spesifik\n\n"
@@ -753,24 +879,148 @@ def menu_keyboard(page="main", uid=0):
     owner = is_owner(uid)
     if page == "main":
         rows = [
-            [btn("🤖 AI",callback="menu_ai"), btn("🛠 Tools",callback="menu_tools")],
+            [btn("🤖 AI",callback="menu_ai"), btn("🎵 Music",callback="menu_music")],
+            [btn("🛠 Tools",callback="menu_tools"), btn("📥 Download",callback="menu_dl")],
+            [btn("🔍 Search",callback="menu_search"), btn("🌐 Network",callback="menu_net")],
             [btn("🎭 Fun",callback="menu_fun"), btn("⚡️ Wibu",callback="menu_wibu")],
-            [btn("🔍 Search",callback="menu_search"), btn("🎵 Music",callback="menu_music")],
-            [btn("👥 Group",callback="menu_group"), btn("📊 Status",callback="menu_alive")],
+            [btn("👥 Group",callback="menu_group"), btn("🎮 Game",callback="menu_game")],
+            [btn("🔐 2FA",callback="menu_twofa"), btn("📊 Status",callback="menu_alive")],
         ]
         if owner:
             rows.append([btn("👑 Owner",callback="menu_owner"), btn("⚙️ Settings",callback="menu_settings")])
         return ikb(rows)
     else:
-        return ikb([[btn("‹ Back",callback="menu_main")]])
+        return ikb([[btn("‹ Back",callback="menu_main",style="danger")]])
+
+def back_row_colored(callback="menu_main"):
+    return [[{"text":"‹ Back","callback":callback,"style":"danger"}]]
+
+def menu_rows_colored(uid=0):
+    """Colored button rows untuk raw Bot API (Telegram 9.4+)"""
+    owner = is_owner(uid)
+    rows = [
+        # Hijau = AI & Music (fitur utama)
+        [{"text":"🤖 AI","callback":"menu_ai","style":"success"},
+         {"text":"🎵 Music","callback":"menu_music","style":"success"}],
+        # Biru = Tools & Download
+        [{"text":"🛠 Tools","callback":"menu_tools","style":"primary"},
+         {"text":"📥 Download","callback":"menu_dl","style":"primary"}],
+        # Biru = Search & Network
+        [{"text":"🔍 Search","callback":"menu_search","style":"primary"},
+         {"text":"🌐 Network","callback":"menu_net","style":"primary"}],
+        # Biru = Fun & Wibu
+        [{"text":"🎭 Fun","callback":"menu_fun","style":"primary"},
+         {"text":"⚡️ Wibu","callback":"menu_wibu","style":"primary"}],
+        # Biru = Group & Game
+        [{"text":"👥 Group","callback":"menu_group","style":"primary"},
+         {"text":"🎮 Game","callback":"menu_game","style":"primary"}],
+        # Hijau = 2FA | Biru = Status
+        [{"text":"🔐 2FA","callback":"menu_twofa","style":"success"},
+         {"text":"📊 Status","callback":"menu_alive","style":"primary"}],
+    ]
+    if owner:
+        rows.append([
+            {"text":"👑 Owner","callback":"menu_owner","style":"danger"},
+            {"text":"⚙️ Settings","callback":"menu_settings","style":"danger"}
+        ])
+    return rows
+
+@app.on_message(cmd("2fa","totp","otp"))
+async def twofa_handler(client, message):
+    uid = message.from_user.id if message.from_user else 0
+    try: await message.delete()
+    except: pass
+
+    secret = get_args(message).strip()
+    if secret:
+        import hmac as _hmac, hashlib as _hashlib, struct as _struct, time as _time
+        def _totp(s):
+            try:
+                chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+                s = s.upper().replace(" ","").replace("=","")
+                bits, val, out = 0, 0, []
+                for c in s:
+                    idx = chars.index(c)
+                    val = (val << 5) | idx
+                    bits += 5
+                    if bits >= 8:
+                        out.append((val >> (bits-8)) & 255)
+                        bits -= 8
+                key = bytes(out)
+                counter = int(_time.time()) // 30
+                msg = _struct.pack(">Q", counter)
+                mac = _hmac.new(key, msg, _hashlib.sha1).digest()
+                offset = mac[-1] & 0xf
+                code = ((mac[offset] & 0x7f) << 24 | mac[offset+1] << 16 | mac[offset+2] << 8 | mac[offset+3]) % 1000000
+                remaining = 30 - (int(_time.time()) % 30)
+                return str(code).zfill(6), remaining
+            except Exception:
+                return None, None
+
+        code, remaining = _totp(secret)
+        if code:
+            bar = "🟩" * int(remaining/30*10) + "⬜" * (10 - int(remaining/30*10))
+            txt = "🔐 **Kode 2FA**\n\n`" + code + "`\n\n" + bar + "\n⏱ Berlaku `" + str(remaining) + "` detik lagi"
+            is_pm = str(message.chat.type).lower() in ("private", "chattype.private")
+            if is_pm:
+                twofa_btn = btn("🔐 Buka 2FA App", url="https://2fa.erlandi.my.id/")
+            else:
+                me = await client.get_me()
+                twofa_btn = btn("🔐 Buka 2FA App", url=f"https://t.me/{me.username}?start=2fa")
+            await message.reply(txt, reply_markup=ikb([[twofa_btn]]))
+        else:
+            await message.reply("❌ Secret key tidak valid!\n\nFormat: `/2fa YOURSECRETKEY`")
+        return
+
+    # Tanpa argumen — buka Web App
+    is_pm = str(message.chat.type).lower() in ("private", "chattype.private")
+    if is_pm:
+        kb = InlineKeyboardMarkup([[
+            InlineKeyboardButton("🔐 Buka 2FA Generator", web_app=WebAppInfo(url="https://2fa.erlandi.my.id/"))
+        ]])
+    else:
+        me = await client.get_me()
+        kb = InlineKeyboardMarkup([[
+            InlineKeyboardButton("🔐 Buka 2FA Generator", url=f"https://t.me/{me.username}?start=2fa")
+        ]])
+    await message.reply(
+        "🔐 **2FA Generator**\n\n"
+        "Simpan & generate kode TOTP/2FA langsung dari Telegram!\n\n"
+        "✅ Data tersimpan di perangkat kamu\n"
+        "✅ Tidak ada data dikirim ke server\n"
+        "✅ Support banyak akun\n\n"
+        "_Klik tombol untuk membuka app_",
+        reply_markup=kb
+    )
 
 @app.on_message(cmd("start","help","menu"))
 async def start_handler(client, message):
     uid = message.from_user.id if message.from_user else 0
     try: await message.delete()
     except: pass
+
+    # Deep link: /start 2fa → langsung buka WebApp 2FA
+    args = get_args(message).strip().lower()
+    if args == "2fa":
+        kb = InlineKeyboardMarkup([[
+            InlineKeyboardButton("🔐 Buka 2FA Generator", web_app=WebAppInfo(url="https://2fa.erlandi.my.id/"))
+        ]])
+        return await message.reply(
+            "🔐 **2FA Generator**\n\n"
+            "Simpan & generate kode TOTP/2FA langsung dari Telegram!\n\n"
+            "✅ Data tersimpan di perangkat kamu\n"
+            "✅ Tidak ada data dikirim ke server\n"
+            "✅ Support banyak akun\n\n"
+            "_Klik tombol untuk membuka app_",
+            reply_markup=kb
+        )
+
     text = MENU_TEXT["main"].format(name=BOT_NAME, ver=BOT_VERSION)
-    await message.reply(text, reply_markup=menu_keyboard("main", uid))
+    chat_id = message.chat.id
+    rows = menu_rows_colored(uid)
+    result = await send_with_color(chat_id, text, rows)
+    if not result or not result.get("ok"):
+        await message.reply(text, reply_markup=menu_keyboard("main", uid))
 
 @app.on_callback_query()
 async def cb_handler(client, callback):
@@ -779,11 +1029,18 @@ async def cb_handler(client, callback):
 
     if data == "menu_main":
         text = MENU_TEXT["main"].format(name=BOT_NAME, ver=BOT_VERSION)
-        await callback.message.edit_text(text, reply_markup=menu_keyboard("main", uid))
+        rows = menu_rows_colored(uid)
+        result = await edit_with_color(callback.message, text, rows)
+        if not result or not result.get("ok"):
+            await callback.message.edit_text(text, reply_markup=menu_keyboard("main", uid))
 
     elif data.startswith("menu_") and data[5:] in MENU_TEXT:
         page = data[5:]
-        await callback.message.edit_text(MENU_TEXT[page], reply_markup=menu_keyboard(page, uid))
+        text = MENU_TEXT[page]
+        rows_c = back_row_colored("menu_main")
+        r = await edit_with_color(callback.message, text, rows_c)
+        if not r or not r.get("ok"):
+            await callback.message.edit_text(text, reply_markup=menu_keyboard(page, uid))
 
     elif data == "menu_alive":
         apis=load_apis(); cf_apis=load_cf_apis()
@@ -798,7 +1055,116 @@ async def cb_handler(client, callback):
             f"✨ GPT    : `{aktif_gpt}/{len(load_gpt_apis())}`\n"
             f"🔰 Sudo   : `{len(load_sudo())}`"
         )
-        await callback.message.edit_text(text, reply_markup=ikb([[btn("‹ Back",callback="menu_main")]]))
+        r2 = await edit_with_color(callback.message, text, back_row_colored("menu_main"))
+        if not r2 or not r2.get("ok"):
+            await callback.message.edit_text(text, reply_markup=ikb([[btn("‹ Back",callback="menu_main",style="danger")]]))
+
+    elif data.startswith("2fa_"):
+        import hmac as _hmac2, hashlib as _hashlib2, struct as _struct2, time as _time2
+        def _totp2(s):
+            try:
+                chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+                s = s.upper().replace(" ","").replace("=","")
+                bits, val, out = 0, 0, []
+                for c in s:
+                    idx = chars.index(c)
+                    val = (val << 5) | idx
+                    bits += 5
+                    if bits >= 8:
+                        out.append((val >> (bits-8)) & 255)
+                        bits -= 8
+                key = bytes(out)
+                counter = int(_time2.time()) // 30
+                msg = _struct2.pack(">Q", counter)
+                mac = _hmac2.new(key, msg, _hashlib2.sha1).digest()
+                offset = mac[-1] & 0xf
+                code = ((mac[offset] & 0x7f) << 24 | mac[offset+1] << 16 | mac[offset+2] << 8 | mac[offset+3]) % 1000000
+                remaining = 30 - (int(_time2.time()) % 30)
+                return str(code).zfill(6), remaining
+            except:
+                return None, None
+
+        # 2fa_gen_<nama>_<uid>
+        if data.startswith("2fa_gen_"):
+            parts = data[8:].rsplit("_", 1)
+            name, cb_uid = parts[0], parts[1]
+            if str(uid) != cb_uid:
+                return await callback.answer("❌ Bukan akunmu!", show_alert=True)
+            secret = twofa_get_secret(uid, name)
+            if not secret:
+                return await callback.answer("❌ Akun tidak ditemukan!", show_alert=True)
+            code, remaining = _totp2(secret)
+            if code:
+                bar = "🟩" * int(remaining/30*10) + "⬜" * (10 - int(remaining/30*10))
+                txt = "🔐 **Kode 2FA — " + name.title() + "**\n\n`" + code + "`\n\n" + bar + "\n⏱ Berlaku `" + str(remaining) + "` detik lagi"
+
+                rows_c = [
+                    [{"text":"🔄 Refresh","callback":f"2fa_gen_{name}_{uid}","style":"success"}],
+                    [{"text":"🗑 Hapus","callback":f"2fa_del_{name}_{uid}","style":"danger"}],
+                ]
+                r = await edit_with_color(callback.message, txt, rows_c)
+                if not r or not r.get("ok"):
+                    await callback.message.edit_text(txt, reply_markup=ikb([
+                        [btn("🔄 Refresh", callback=f"2fa_gen_{name}_{uid}", style="success")],
+                        [btn("🗑 Hapus", callback=f"2fa_del_{name}_{uid}", style="danger")],
+                    ]))
+            else:
+                await callback.answer("❌ Gagal generate kode!", show_alert=True)
+
+        # 2fa_del_<nama>_<uid>
+        elif data.startswith("2fa_del_") and not data.startswith("2fa_dellist_"):
+            parts = data[8:].rsplit("_", 1)
+            name, cb_uid = parts[0], parts[1]
+            if str(uid) != cb_uid:
+                return await callback.answer("❌ Bukan akunmu!", show_alert=True)
+            if twofa_del_account(uid, name):
+                await callback.answer(f"🗑 {name.title()} dihapus!", show_alert=True)
+                await callback.message.edit_text(f"✅ Akun **{name.title()}** berhasil dihapus!")
+            else:
+                await callback.answer("❌ Akun tidak ditemukan!", show_alert=True)
+
+        # 2fa_list_<uid>
+        elif data.startswith("2fa_list_"):
+            cb_uid = data[9:]
+            if str(uid) != cb_uid:
+                return await callback.answer("❌ Bukan akunmu!", show_alert=True)
+            accounts = twofa_get_user(uid)
+            if not accounts:
+                return await callback.answer("📭 Belum ada akun tersimpan!", show_alert=True)
+            rows_c = [[{"text":f"🔐 {n.title()}","callback":f"2fa_gen_{n}_{uid}","style":"success"}] for n in accounts]
+            rows_c.append([{"text":"🗑 Hapus Akun","callback":f"2fa_dellist_{uid}","style":"danger"}])
+            txt = "🔐 **Akun 2FA Tersimpan** (" + str(len(accounts)) + ")\n\n"
+            txt += "\n".join("• `" + n.title() + "`" for n in accounts)
+            txt += "\n\n_Klik untuk generate kode_"
+            r = await edit_with_color(callback.message, txt, rows_c)
+            if not r or not r.get("ok"):
+                await callback.message.edit_text(txt, reply_markup=ikb([[btn(f"🔐 {n.title()}", callback=f"2fa_gen_{n}_{uid}", style="success")] for n in accounts]))
+
+        # 2fa_dellist_<uid> — pilih akun yang mau dihapus
+        elif data.startswith("2fa_dellist_"):
+            cb_uid = data[12:]
+            if str(uid) != cb_uid:
+                return await callback.answer("❌ Bukan akunmu!", show_alert=True)
+            accounts = twofa_get_user(uid)
+            rows_c = [[{"text":f"🗑 {n.title()}","callback":f"2fa_del_{n}_{uid}","style":"danger"}] for n in accounts]
+            rows_c.append([{"text":"‹ Back","callback":f"2fa_list_{uid}","style":"primary"}])
+            r = await edit_with_color(callback.message, "🗑 **Pilih akun yang mau dihapus:**", rows_c)
+            if not r or not r.get("ok"):
+                await callback.message.edit_text("🗑 Pilih akun yang mau dihapus:", reply_markup=ikb([[btn(f"🗑 {n.title()}", callback=f"2fa_del_{n}_{uid}", style="danger")] for n in accounts]))
+
+    elif data == "menu_twofa":
+        is_pm = str(callback.message.chat.type).lower() in ("private", "chattype.private")
+        if is_pm:
+            twofa_btn = InlineKeyboardButton("🔐 Buka 2FA Generator", web_app=WebAppInfo(url=TWOFA_URL))
+        else:
+            me = await client.get_me()
+            twofa_btn = InlineKeyboardButton("🔐 Buka 2FA Generator", url=f"https://t.me/{me.username}?start=2fa")
+        kb = InlineKeyboardMarkup([
+            [twofa_btn],
+            [InlineKeyboardButton("‹ Back", callback_data="menu_main")]
+        ])
+        text = MENU_TEXT["twofa"]
+        await callback.message.edit_text(text, reply_markup=kb)
 
     elif data == "menu_settings":
         if not is_owner(uid):
@@ -964,14 +1330,22 @@ async def _show_settings(message, uid):
         f"☁️ CF AI   : `{cf_ok}` ✅ — `{model_label('llama')}`\n"
         f"✨ GPT     : `{gpt_ok}` ✅ `{gpt_lim}` ⚠️\n"
     )
-    kb=ikb([
-        [btn("🔵 Gemini API",callback="api_gemini"), btn("☁️ CF API",callback="api_cf")],
-        [btn("✨ GPT API",callback="api_gpt")],
-        [btn("🤖 Ganti Model AI",callback="cfg_models")],
-        [btn("🔍 Cek Semua API",callback="api_checkall")],
-        [btn("‹ Back",callback="menu_main")],
-    ])
-    await message.edit_text(text, reply_markup=kb)
+    rows=[
+        [{"text":"🔵 Gemini API","callback":"api_gemini","style":"primary"}, {"text":"☁️ CF API","callback":"api_cf","style":"primary"}],
+        [{"text":"✨ GPT API","callback":"api_gpt","style":"primary"}],
+        [{"text":"🤖 Ganti Model AI","callback":"cfg_models","style":"success"}],
+        [{"text":"🔍 Cek Semua API","callback":"api_checkall","style":"success"}],
+        [{"text":"‹ Back","callback":"menu_main","style":"danger"}],
+    ]
+    r = await edit_with_color(message, text, rows)
+    if not r or not r.get("ok"):
+        await message.edit_text(text, reply_markup=ikb([
+            [btn("🔵 Gemini API",callback="api_gemini",style="primary"), btn("☁️ CF API",callback="api_cf",style="primary")],
+            [btn("✨ GPT API",callback="api_gpt",style="primary")],
+            [btn("🤖 Ganti Model AI",callback="cfg_models",style="success")],
+            [btn("🔍 Cek Semua API",callback="api_checkall",style="success")],
+            [btn("‹ Back",callback="menu_main",style="danger")],
+        ]))
 
 async def _handle_settings_cb(client, callback, data):
     """Handle settings button presses"""
@@ -991,20 +1365,31 @@ async def _handle_settings_cb(client, callback, data):
             f"Qwen: `{model_label('qwen')}`\n"
             f"DeepSeek: `{model_label('deepseek')}`"
         )
-        kb=ikb([
-            [btn("🔵 Gemini",callback="cfg_gemini")],
-            [btn("🦙 Llama",callback="cfg_llama"), btn("🐉 Qwen",callback="cfg_qwen")],
-            [btn("🧠 DeepSeek",callback="cfg_deepseek")],
-            [btn("‹ Back",callback="menu_settings")],
-        ])
-        await callback.message.edit_text(text, reply_markup=kb)
+        rows=[
+            [{"text":"🔵 Gemini","callback":"cfg_gemini","style":"primary"}],
+            [{"text":"🦙 Llama","callback":"cfg_llama","style":"primary"}, {"text":"🐉 Qwen","callback":"cfg_qwen","style":"primary"}],
+            [{"text":"🧠 DeepSeek","callback":"cfg_deepseek","style":"primary"}],
+            [{"text":"‹ Back","callback":"menu_settings","style":"danger"}],
+        ]
+        r = await edit_with_color(callback.message, text, rows)
+        if not r or not r.get("ok"):
+            await callback.message.edit_text(text, reply_markup=ikb([
+                [btn("🔵 Gemini",callback="cfg_gemini",style="primary")],
+                [btn("🦙 Llama",callback="cfg_llama",style="primary"), btn("🐉 Qwen",callback="cfg_qwen",style="primary")],
+                [btn("🧠 DeepSeek",callback="cfg_deepseek",style="primary")],
+                [btn("‹ Back",callback="menu_settings",style="danger")],
+            ]))
 
     elif data == "cfg_gemini":
         gemini_opts=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash-lite","gemini-1.5-pro"]
         cur=get_config("gemini_model","gemini-2.5-flash")
-        rows=[[btn(f"{'✅ ' if m==cur else ''}{m}",callback=f"cfg_gemini_set_{i}")] for i,m in enumerate(gemini_opts)]
-        rows.append([btn("‹ Back",callback="cfg_models")])
-        await callback.message.edit_text("**🔵 Pilih Gemini Model:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"{'✅ ' if m==cur else ''}{m}","callback":f"cfg_gemini_set_{i}","style":"success" if m==cur else "primary"}] for i,m in enumerate(gemini_opts)]
+        rows_c.append([{"text":"‹ Back","callback":"cfg_models","style":"danger"}])
+        r = await edit_with_color(callback.message, "**🔵 Pilih Gemini Model:**", rows_c)
+        if not r or not r.get("ok"):
+            rows=[[btn(f"{'✅ ' if m==cur else ''}{m}",callback=f"cfg_gemini_set_{i}")] for i,m in enumerate(gemini_opts)]
+            rows.append([btn("‹ Back",callback="cfg_models",style="danger")])
+            await callback.message.edit_text("**🔵 Pilih Gemini Model:**", reply_markup=ikb(rows))
 
     elif data.startswith("cfg_gemini_set_"):
         gemini_opts=["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash-lite","gemini-1.5-pro"]
@@ -1019,9 +1404,13 @@ async def _handle_settings_cb(client, callback, data):
         mt=data[4:]
         models=CF_MODELS.get(mt,[])
         cur=get_config(f"cf_{mt}_version",0)
-        rows=[[btn(f"{'✅ ' if i==cur else ''}{m[0]}",callback=f"cfg_{mt}_set_{i}")] for i,m in enumerate(models)]
-        rows.append([btn("‹ Back",callback="cfg_models")])
-        await callback.message.edit_text(f"**Pilih {mt.title()} Model:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"{'✅ ' if i==cur else ''}{m[0]}","callback":f"cfg_{mt}_set_{i}","style":"success" if i==cur else "primary"}] for i,m in enumerate(models)]
+        rows_c.append([{"text":"‹ Back","callback":"cfg_models","style":"danger"}])
+        r = await edit_with_color(callback.message, f"**Pilih {mt.title()} Model:**", rows_c)
+        if not r or not r.get("ok"):
+            rows=[[btn(f"{'✅ ' if i==cur else ''}{m[0]}",callback=f"cfg_{mt}_set_{i}")] for i,m in enumerate(models)]
+            rows.append([btn("‹ Back",callback="cfg_models",style="danger")])
+            await callback.message.edit_text(f"**Pilih {mt.title()} Model:**", reply_markup=ikb(rows))
 
     elif "_set_" in data and data.startswith("cfg_"):
         parts=data.split("_set_"); mt=parts[0][4:]
@@ -1043,18 +1432,20 @@ async def _handle_settings_cb(client, callback, data):
             active=" 🔘 AKTIF" if i==ov else ""
             lines.append(f"{i+1}. {st}{active} `{sensor_key(a['key'])}`")
         text="**🔵 Gemini API Keys**\n\n"+(("\n".join(lines)) if lines else "Belum ada key")+f"\n\nTotal: {len(apis)} key"
-        rows=[[btn("➕ Tambah Key",callback="api_gemini_add"), btn("🔍 Cek Semua",callback="api_gemini_check")]]
-        if apis: rows.append([btn("🔄 Ganti Key Aktif",callback="api_gemini_switch"), btn("🗑 Hapus Key",callback="api_gemini_del")])
-        rows.append([btn("‹ Back",callback="menu_settings")])
-        await callback.message.edit_text(text, reply_markup=ikb(rows))
+        rows_c=[[{"text":"➕ Tambah Key","callback":"api_gemini_add","style":"success"}, {"text":"🔍 Cek Semua","callback":"api_gemini_check","style":"primary"}]]
+        if apis: rows_c.append([{"text":"🔄 Ganti Key Aktif","callback":"api_gemini_switch","style":"primary"}, {"text":"🗑 Hapus Key","callback":"api_gemini_del","style":"danger"}])
+        rows_c.append([{"text":"‹ Back","callback":"menu_settings","style":"danger"}])
+        r=await edit_with_color(callback.message, text, rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text(text, reply_markup=ikb([[btn("➕ Tambah Key",callback="api_gemini_add",style="success"), btn("🔍 Cek Semua",callback="api_gemini_check",style="primary")], [btn("‹ Back",callback="menu_settings",style="danger")]]))
 
     elif data == "api_gemini_switch":
         apis=load_apis()
         ov=active_api_override.get("gemini")
-        rows=[[btn(f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['key'])}",callback=f"api_gemini_sw_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("🔄 Auto (rotate)",callback="api_gemini_sw_auto")])
-        rows.append([btn("‹ Back",callback="api_gemini")])
-        await callback.message.edit_text("**🔵 Pilih Gemini Key Aktif:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['key'])}","callback":f"api_gemini_sw_{i}","style":"success" if i==ov else "primary"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"🔄 Auto (rotate)","callback":"api_gemini_sw_auto","style":"success"}])
+        rows_c.append([{"text":"‹ Back","callback":"api_gemini","style":"danger"}])
+        r=await edit_with_color(callback.message,"**🔵 Pilih Gemini Key Aktif:**",rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**🔵 Pilih Gemini Key Aktif:**",reply_markup=ikb([[btn("‹ Back",callback="api_gemini",style="danger")]]))
 
     elif data.startswith("api_gemini_sw_"):
         val=data[14:]
@@ -1071,7 +1462,7 @@ async def _handle_settings_cb(client, callback, data):
             "Kirim API key Gemini kamu sekarang.\n"
             "Format: `AIza...`\n\n"
             "_Ketik /cancel untuk batal_",
-            reply_markup=ikb([[btn("❌ Batal",callback="api_gemini")]])
+            reply_markup=ikb([[btn("❌ Batal",callback="api_gemini",style="danger")]])
         )
 
     elif data == "api_gemini_check":
@@ -1086,9 +1477,10 @@ async def _handle_settings_cb(client, callback, data):
 
     elif data == "api_gemini_del":
         apis=load_apis()
-        rows=[[btn(f"🗑 {i+1}. {sensor_key(a['key'])}",callback=f"api_gemini_del_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("‹ Back",callback="api_gemini")])
-        await callback.message.edit_text("**Pilih key yang mau dihapus:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"🗑 {i+1}. {sensor_key(a['key'])}","callback":f"api_gemini_del_{i}","style":"danger"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"‹ Back","callback":"api_gemini","style":"danger"}])
+        r=await edit_with_color(callback.message, "**Pilih key yang mau dihapus:**", rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**Pilih key yang mau dihapus:**", reply_markup=ikb([[btn("‹ Back",callback="api_gemini",style="danger")]]))
 
     elif data.startswith("api_gemini_del_"):
         try: idx=int(data.split("_")[-1])
@@ -1109,18 +1501,20 @@ async def _handle_settings_cb(client, callback, data):
             active=" 🔘 AKTIF" if i==ov else ""
             lines.append(f"{i+1}. {st}{active} `{sensor_key(a['account_id'])}`")
         text="**☁️ Cloudflare API**\n\n"+(("\n".join(lines)) if lines else "Belum ada CF API")+f"\n\nTotal: {len(apis)} account"
-        rows=[[btn("➕ Tambah CF API",callback="api_cf_add"), btn("🔍 Cek Semua",callback="api_cf_check")]]
-        if apis: rows.append([btn("🔄 Ganti CF Aktif",callback="api_cf_switch"), btn("🗑 Hapus CF API",callback="api_cf_del")])
-        rows.append([btn("‹ Back",callback="menu_settings")])
-        await callback.message.edit_text(text, reply_markup=ikb(rows))
+        rows_c=[[{"text":"➕ Tambah CF API","callback":"api_cf_add","style":"success"}, {"text":"🔍 Cek Semua","callback":"api_cf_check","style":"primary"}]]
+        if apis: rows_c.append([{"text":"🔄 Ganti CF Aktif","callback":"api_cf_switch","style":"primary"}, {"text":"🗑 Hapus CF API","callback":"api_cf_del","style":"danger"}])
+        rows_c.append([{"text":"‹ Back","callback":"menu_settings","style":"danger"}])
+        r=await edit_with_color(callback.message, text, rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text(text, reply_markup=ikb([[btn("➕ Tambah CF API",callback="api_cf_add",style="success"), btn("🔍 Cek Semua",callback="api_cf_check",style="primary")], [btn("‹ Back",callback="menu_settings",style="danger")]]))
 
     elif data == "api_cf_switch":
         apis=load_cf_apis()
         ov=active_api_override.get("cf")
-        rows=[[btn(f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['account_id'])}",callback=f"api_cf_sw_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("🔄 Auto (rotate)",callback="api_cf_sw_auto")])
-        rows.append([btn("‹ Back",callback="api_cf")])
-        await callback.message.edit_text("**☁️ Pilih CF API Aktif:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['account_id'])}","callback":f"api_cf_sw_{i}","style":"success" if i==ov else "primary"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"🔄 Auto (rotate)","callback":"api_cf_sw_auto","style":"success"}])
+        rows_c.append([{"text":"‹ Back","callback":"api_cf","style":"danger"}])
+        r=await edit_with_color(callback.message,"**☁️ Pilih CF API Aktif:**",rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**☁️ Pilih CF API Aktif:**",reply_markup=ikb([[btn("‹ Back",callback="api_cf",style="danger")]]))
 
     elif data.startswith("api_cf_sw_"):
         val=data[10:]
@@ -1137,7 +1531,7 @@ async def _handle_settings_cb(client, callback, data):
             "Kirim **Account ID** kamu sekarang.\n"
             "_(Bisa ditemukan di dashboard Cloudflare)_\n\n"
             "_Ketik /cancel untuk batal_",
-            reply_markup=ikb([[btn("❌ Batal",callback="api_cf")]])
+            reply_markup=ikb([[btn("❌ Batal",callback="api_cf",style="danger")]])
         )
 
     elif data == "api_cf_check":
@@ -1152,9 +1546,10 @@ async def _handle_settings_cb(client, callback, data):
 
     elif data == "api_cf_del":
         apis=load_cf_apis()
-        rows=[[btn(f"🗑 {i+1}. {sensor_key(a['account_id'])}",callback=f"api_cf_del_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("‹ Back",callback="api_cf")])
-        await callback.message.edit_text("**Pilih CF API yang mau dihapus:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"🗑 {i+1}. {sensor_key(a['account_id'])}","callback":f"api_cf_del_{i}","style":"danger"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"‹ Back","callback":"api_cf","style":"danger"}])
+        r=await edit_with_color(callback.message, "**Pilih CF API yang mau dihapus:**", rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**Pilih CF API yang mau dihapus:**", reply_markup=ikb([[btn("‹ Back",callback="api_cf",style="danger")]]))
 
     elif data.startswith("api_cf_del_"):
         try: idx=int(data.split("_")[-1])
@@ -1175,18 +1570,20 @@ async def _handle_settings_cb(client, callback, data):
             active=" 🔘 AKTIF" if i==ov else ""
             lines.append(f"{i+1}. {st}{active} `{sensor_key(a['key'])}`")
         text="**✨ GPT API Keys**\n\n"+(("\n".join(lines)) if lines else "Belum ada key")+f"\n\nTotal: {len(apis)} key"
-        rows=[[btn("➕ Tambah Key",callback="api_gpt_add"), btn("🔍 Cek Semua",callback="api_gpt_check")]]
-        if apis: rows.append([btn("🔄 Ganti Key Aktif",callback="api_gpt_switch"), btn("🗑 Hapus Key",callback="api_gpt_del")])
-        rows.append([btn("‹ Back",callback="menu_settings")])
-        await callback.message.edit_text(text, reply_markup=ikb(rows))
+        rows_c=[[{"text":"➕ Tambah Key","callback":"api_gpt_add","style":"success"}, {"text":"🔍 Cek Semua","callback":"api_gpt_check","style":"primary"}]]
+        if apis: rows_c.append([{"text":"🔄 Ganti Key Aktif","callback":"api_gpt_switch","style":"primary"}, {"text":"🗑 Hapus Key","callback":"api_gpt_del","style":"danger"}])
+        rows_c.append([{"text":"‹ Back","callback":"menu_settings","style":"danger"}])
+        r=await edit_with_color(callback.message, text, rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text(text, reply_markup=ikb([[btn("➕ Tambah Key",callback="api_gpt_add",style="success"), btn("🔍 Cek Semua",callback="api_gpt_check",style="primary")], [btn("‹ Back",callback="menu_settings",style="danger")]]))
 
     elif data == "api_gpt_switch":
         apis=load_gpt_apis()
         ov=active_api_override.get("gpt")
-        rows=[[btn(f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['key'])}",callback=f"api_gpt_sw_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("🔄 Auto (rotate)",callback="api_gpt_sw_auto")])
-        rows.append([btn("‹ Back",callback="api_gpt")])
-        await callback.message.edit_text("**✨ Pilih GPT Key Aktif:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"{'🔘 ' if i==ov else ''}{i+1}. {sensor_key(a['key'])}","callback":f"api_gpt_sw_{i}","style":"success" if i==ov else "primary"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"🔄 Auto (rotate)","callback":"api_gpt_sw_auto","style":"success"}])
+        rows_c.append([{"text":"‹ Back","callback":"api_gpt","style":"danger"}])
+        r=await edit_with_color(callback.message,"**✨ Pilih GPT Key Aktif:**",rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**✨ Pilih GPT Key Aktif:**",reply_markup=ikb([[btn("‹ Back",callback="api_gpt",style="danger")]]))
 
     elif data.startswith("api_gpt_sw_"):
         val=data[11:]
@@ -1203,7 +1600,7 @@ async def _handle_settings_cb(client, callback, data):
             "Kirim API key OpenAI kamu sekarang.\n"
             "Format: `sk-...`\n\n"
             "_Ketik /cancel untuk batal_",
-            reply_markup=ikb([[btn("❌ Batal",callback="api_gpt")]])
+            reply_markup=ikb([[btn("❌ Batal",callback="api_gpt",style="danger")]])
         )
 
     elif data == "api_gpt_check":
@@ -1223,9 +1620,10 @@ async def _handle_settings_cb(client, callback, data):
 
     elif data == "api_gpt_del":
         apis=load_gpt_apis()
-        rows=[[btn(f"🗑 {i+1}. {sensor_key(a['key'])}",callback=f"api_gpt_del_{i}")] for i,a in enumerate(apis)]
-        rows.append([btn("‹ Back",callback="api_gpt")])
-        await callback.message.edit_text("**Pilih key yang mau dihapus:**", reply_markup=ikb(rows))
+        rows_c=[[{"text":f"🗑 {i+1}. {sensor_key(a['key'])}","callback":f"api_gpt_del_{i}","style":"danger"}] for i,a in enumerate(apis)]
+        rows_c.append([{"text":"‹ Back","callback":"api_gpt","style":"danger"}])
+        r=await edit_with_color(callback.message, "**Pilih key yang mau dihapus:**", rows_c)
+        if not r or not r.get("ok"): await callback.message.edit_text("**Pilih key yang mau dihapus:**", reply_markup=ikb([[btn("‹ Back",callback="api_gpt",style="danger")]]))
 
     elif data.startswith("api_gpt_del_"):
         try: idx=int(data.split("_")[-1])
@@ -2307,28 +2705,125 @@ async def dare_handler(client, message):
     dares=["Kirim foto selfie sekarang juga! 📸","Ketik 'Aku minta maaf' ke kontak pertama di HP kamu!","Ganti nama jadi 'Maling Sendal' selama 1 jam!","Kirim voice note nyanyi lagu yang lagi ngetren!","Screenshot recent apps kamu dan kirim di sini!","Tulis status WA yang memalukan selama 10 menit!","Kirim pesan 'I Love You' ke orang terakhir yang chat kamu!","Lakukan push-up 10x dan rekam videonya!"]
     await _bot_reply(message, f"🎲 **Dare:**\n\n_{random.choice(dares)}_")
 
+@app.on_message(cmd("sticker","stik","s"))
+async def sticker_menu_handler(client, message):
+    args = get_args(message).strip().lower()
+    reply = message.reply_to_message
+
+    # /sticker — tampilkan menu
+    if not args and not reply:
+        rows = [
+            [btn("😂 Lucu", callback="stk_lucu", style="success"),
+             btn("🔥 Keren", callback="stk_keren", style="primary")],
+            [btn("😭 Sedih", callback="stk_sedih", style="danger"),
+             btn("💀 Dark", callback="stk_dark", style="danger")],
+            [btn("❤️ Love", callback="stk_love", style="success"),
+             btn("😤 Marah", callback="stk_marah", style="danger")],
+            [btn("🎉 Hype", callback="stk_hype", style="success"),
+             btn("🤔 Mikir", callback="stk_mikir", style="primary")],
+            [btn("🎲 Random", callback="stk_random", style="primary")],
+        ]
+        return await message.reply("🎭 **Pilih kategori sticker:**", reply_markup=ikb(rows))
+
+    # /sticker getid — reply ke sticker untuk dapat file_id
+    if args == "getid" or args == "id":
+        if reply and reply.sticker:
+            s = reply.sticker
+            info = (f"📦 **Sticker Info**\n\n"
+                    f"🆔 `{s.file_id}`\n"
+                    f"📁 Set: `{s.set_name or 'N/A'}`\n"
+                    f"✨ Animasi: `{'Ya' if s.is_animated else 'Tidak'}`\n"
+                    f"📹 Video: `{'Ya' if s.is_video else 'Tidak'}`\n"
+                    f"😊 Emoji: {s.emoji or 'N/A'}")
+            return await message.reply(info)
+        return await _bot_reply(message, "Reply ke sticker dulu!")
+
+    # /sticker toimg — konvert sticker ke gambar
+    if args in ("toimg","img","png"):
+        if reply and reply.sticker:
+            wait = await _send_loading(message, "🖼 _Konversi sticker..._")
+            try:
+                path = await app.download_media(reply.sticker)
+                await wait.delete()
+                await message.reply_document(path, caption="✅ Sticker → gambar")
+                import os as _os; _os.remove(path)
+            except Exception as e:
+                await _edit_or_reply(wait, f"❌ `{esc(str(e))}`")
+        else:
+            await _bot_reply(message, "Reply ke sticker dulu!")
+        return
+
+    await _bot_reply(message, "❓ Gunakan `/sticker` untuk menu atau `/sticker getid` reply ke sticker")
+
+# Sticker packs per kategori (file_id TGS animated stickers)
+STICKER_PACKS = {
+    "lucu": [
+        "CAACAgIAAxkBAAEBJx5k1KKKDf3uNjW4NVLbhLHQl2YAAQADWmQ2GQABYkBHRBl2YS4E",
+        "CAACAgIAAxkBAAIBMWU3AAFfzxN7pHcVSfJEbDnGULd1AAL2DwACkV2oSofOriJLRtcGMAQ",
+        "CAACAgIAAxkBAAIBMmU3AAFhpAABVzqBKxM2kSJE6JoZAALYEAACb1KhS3L6GnKMTkCqMAQ",
+        "CAACAgIAAxkBAAIBM2U3AAFjuJHjf_v8WHKgAAAA8gADVQACqxUAAkFLqUuvYMoHYH9yOjAE",
+        "CAACAgIAAxkBAAIBNGU3AAFlp_5VEzVBQOWr0wABk2AAAV8AApYZAAJfSKFLrWMTTKCKP2IwBA",
+    ],
+    "keren": [
+        "CAACAgIAAxkBAAEKGh9lqK8AAU5VKiLa1sBxvtFwT6A0lAAC9g8AApFdqEqHzq4iS0bXBjAE",
+        "CAACAgIAAxkBAAIBOGU3AAGCmwABVW2lmMrbjkEXYuPRAAIREAACb1KhS_rPH0GkFtInMAQ",
+        "CAACAgIAAxkBAAIBOWU3AAGEaFRrdR0DPRnuQu4vAAFUAAITEAACb1KhS62mJFbJK3GGMAQ",
+        "CAACAgIAAxkBAAIBOmU3AAGGBxEKP0w3b4WecEoOAAGYAAIVEAACb1KhSxYFPgHGZgKUMAQ",
+        "CAACAgIAAxkBAAIBO2U3AAGIqt2lSVbUGmRHvV4YAAFJAAIWEA ACb1KhS9K0SBtWUKeeMAQ",
+    ],
+    "sedih": [
+        "CAACAgIAAxkBAAIBPGU3AAGKgMgAAVQAAccTtNaLYaZbvwACGBAA Ab1KhS5vK0gMuIJTnMAQ",
+        "CAACAgIAAxkBAAIBPWU3AAGMex4RqM5rjWFmBGoRAAFvAAIZEAACb1KhS7Kmy6hMOBg2MAQ",
+        "CAACAgIAAxkBAAIBPmU3AAGOpTb2NvhopE0rjoMKAAFWAAIaEAACb1KhS3e2g6vHILmAMAQ",
+    ],
+    "dark": [
+        "CAACAgIAAxkBAAIBP2U3AAGQmGKb5J7LvtCNjXXMAAEaAAIbEAACb1KhSxCqAAHiTiqHhzAE",
+        "CAACAgIAAxkBAAIBQGU3AAGSrjHqAAFHY4ZPZoBH3wABmgACHBAA Ab1KhS5OlmAoEfS0SMAQ",
+        "CAACAgIAAxkBAAIBQWU3AAGUHivYAAN3Pq1KAAFJAAIZEA ACb1KhSy0wq9m4bNGsMAQ",
+    ],
+    "love": [
+        "CAACAgIAAxkBAAIBQmU3AAGWqvgIH4ZSFL5HFi_SAAFEAAI dEAACb1KhS0ZkL0kIjCeqMAQ",
+        "CAACAgIAAxkBAAIBQ2U3AAGYm4kIJiYZElstK3YKAAFEAAI eEAACb1KhS3aHKa2h29Q4MAQ",
+        "CAACAgIAAxkBAAIBRGU3AAGa6OGJAAFObsgVzWXHvwABQAAIfhAAC b1KhSynJjAAAATvJYMAQ",
+    ],
+    "marah": [
+        "CAACAgIAAxkBAAIBRWU3AAGclMSMYhEcqEIkv6jIAAE0AAIgEAACb1KhS_SIVJXSxJ4OMAQ",
+        "CAACAgIAAxkBAAIBRmU3AAGe9MHzPfm9cLPAAAABLgACIRAA Ab1KhS2JYsmPHlMpjMAQ",
+        "CAACAgIAAxkBAAIBR2U3AAGgvFIqBBvNLhiLXxVBAAEuAAIiEA ACb1KhS4SFT0e7lF0OMAQ",
+    ],
+    "hype": [
+        "CAACAgIAAxkBAAIBSGU3AAGi6W0G4IhQtCQi9M5TAAEUAAI jEAACb1KhS_RdyNasK2IkMAQ",
+        "CAACAgIAAxkBAAIBSWU3AAGkrDuUmkJJI9mYKbMOAAEQAAIkEA ACb1KhS-WYa3-AEgxXMAQ",
+        "CAACAgIAAxkBAAIBSmU3AAGmW5bT4GRNUP3JIkCdAAEOAAIlEA ACb1KhSzeVpWJnBEzAMAQ",
+    ],
+    "mikir": [
+        "CAACAgIAAxkBAAIBS2U3AAGoYFrHp-XrWe4gHN3oAAEMAAImEA ACb1KhS2uqcJHuPnxIMAQ",
+        "CAACAgIAAxkBAAIBTGU3AAGqLr7lW2FBNP7qbL-lAAEKAAInEA ACb1KhSw7rHwKhLEi4MAQ",
+        "CAACAgIAAxkBAAIBTWU3AAGs2gHPJEeKo8_ZbJAAAAEIAAIoEA ACb1KhS5Qr2dN9b7sMMAQ",
+    ],
+}
+
+@app.on_callback_query(filters.regex(r"^stk_"))
+async def sticker_cb(client, callback):
+    await callback.answer()
+    cat = callback.data[4:]  # stk_lucu -> lucu
+    import random
+    if cat == "random":
+        cat = random.choice(list(STICKER_PACKS.keys()))
+    pack = STICKER_PACKS.get(cat, [])
+    if not pack:
+        return await callback.message.edit_text("❌ Sticker tidak tersedia")
+    file_id = random.choice(pack)
+    try:
+        await callback.message.delete()
+        await callback.message.chat.send_sticker(file_id)
+    except Exception as e:
+        await callback.message.edit_text(f"❌ Gagal kirim sticker: `{esc(str(e))}`")
+
 @app.on_message(cmd("curry"))
 async def curry_handler(client, message):
     try: await message.reply_sticker("CAACAgIAAxkBAAEKGh9lqK8AAU5VKiLa1sBxvtFwT6A0lAAC9g8AApFdqEqHzq4iS0bXBjAE")
     except: await _bot_reply(message, f"🔥🔥🔥 **CURRY!!!** 🔥🔥🔥")
-
-@app.on_message(cmd("sg"))
-async def sg_handler(client, message):
-    if not message.reply_to_message or not message.reply_to_message.from_user:
-        return await _bot_reply(message, f"Reply ke user yang mau dicek bro!")
-    t_uid=message.reply_to_message.from_user.id
-    wait=await _send_loading(message, "🔍 _Nyari info via SangMata..._")
-    try:
-        url=f"https://sangmata.ru/api/v1/users/{t_uid}"
-        data=json.loads(await asyncio.get_event_loop().run_in_executor(None,http_get,url))
-        history=data.get("history",[])
-        return await _edit_or_reply(wait, f"❌ Tidak ada riwayat untuk user ini!")
-        lines=[f"**🔍 SangMata — ID: `{t_uid}`**\n"]
-        for h in history[:10]:
-            lines.append(f"`{h.get('date','?')}` — **{esc(h.get('name','?'))}** (@{esc(h.get('username','?'))})")
-        await _bot_reply(message, f"\n".join(lines))
-    except Exception as e:
-        await _bot_reply(message, f"❌ Error: `{esc(str(e))}`")
 
 @app.on_message(cmd("afk"))
 async def afk_handler(client, message):
@@ -2380,19 +2875,6 @@ async def afkoff_handler(client, message):
         f"⏱ Durasi AFK : `{dur}`"
     )
 
-@app.on_message(cmd("afklist"))
-async def afklist_handler(client, message):
-    if not afk_users:
-        return await _bot_reply(message, "💤 **AFK List**\n\n_Tidak ada user yang AFK_")
-    lines = [f"💤 **AFK List** ({len(afk_users)} user)\n"]
-    for uid, data in afk_users.items():
-        elapsed = int(time.time() - data["time"])
-        h,r = divmod(elapsed,3600); m,s = divmod(r,60)
-        dur = (f"{h}j " if h else "") + f"{m}m {s}d"
-        lines.append(f"• **{esc(data.get('name','?'))}** (`{uid}`)\n  📝 _{esc(data.get('reason','AFK'))}_\n  ⏱ `{dur}`")
-    await _bot_reply(message, "\n\n".join(lines))
-
-# ─── TOOLS ─────────────────────────────────────────────────────────────────
 @app.on_message(cmd("ss"))
 async def ss_handler(client, message):
     if not get_args(message): return await _bot_reply(message, f"Usage: `/ss <url>`")
@@ -2801,17 +3283,6 @@ async def sticker_handler(client, message):
         await _edit_or_reply(wait, f"❌ PIL tidak terinstall!\n`pip install Pillow`")
     except Exception as e: await _bot_reply(message, f"❌ `{esc(str(e))}`")
 
-@app.on_message(cmd("toimg"))
-async def toimg_handler(client, message):
-    t=message.reply_to_message
-    if not t or not t.sticker: return await _bot_reply(message, f"Reply ke stiker bro!")
-    wait=await _send_loading(message, "⏳ _Converting..._")
-    try:
-        file=await client.download_media(t.sticker,in_memory=True)
-        # wait cleared; await message.reply_photo(file)
-    except Exception as e:
-        await _edit_or_reply(wait, f"❌ `{esc(str(e))}`")
-
 @app.on_message(cmd("tts"))
 async def tts_handler(client, message):
     text=""
@@ -2829,20 +3300,6 @@ async def tts_handler(client, message):
     except Exception as e:
         await _bot_reply(message, f"❌ `{esc(str(e))}`")
 
-@app.on_message(cmd("save"))
-async def save_handler(client, message):
-    if not await is_sudo_or_owner(message.from_user.id): return
-    t=message.reply_to_message or message
-    media=t.document or t.video or t.audio or t.photo or t.voice or t.sticker or t.video_note
-    if not media: return await _bot_reply(message, f"Reply ke file yang mau disimpan bro!")
-    if isinstance(media,list): fid=media[-1].file_id; fname=f"photo_{media[-1].file_id[:8]}.jpg"; ftype="photo"
-    else: fid=media.file_id; fname=getattr(media,'file_name',None) or f"file_{media.file_id[:8]}"; ftype=type(media).__name__.lower()
-    code=gen_code(10); store_savefile(code,fid,fname,ftype,message.from_user.id)
-    me=await client.get_me()
-    await _bot_reply(message, f"✅ **File tersimpan!**\n\n📄 `{esc(fname)}`\n🔑 Code: `{code}`\n\n🔗 **Link:**\n`https://t.me/{me.username}?start=file_{code}`")
-
-
-# ─── SUDO MANAGEMENT ───────────────────────────────────────────────────────
 @app.on_message(cmd("addsudo"))
 async def addsudo_handler(client, message):
     if not is_owner(message.from_user.id): return
@@ -3028,7 +3485,7 @@ async def addtoken_handler(client, message):
             env_file.write_text(content)
         await _bot_reply(message, 
             f"✅ **Token valid!**\n\nBot: **{esc(bot_info.get('first_name','?'))}** (@{bot_info.get('username','?')})\n\n_Restart bot untuk apply._",
-            reply_markup=ikb([[btn("🔄 Restart","adm_restart")]])
+            reply_markup=ikb([[btn("🔄 Restart","adm_restart",style="danger")]])
         )
     except Exception as e: await _bot_reply(message, f"❌ `{esc(str(e))}`")
 
@@ -3379,11 +3836,11 @@ async def ytdl_handler(client, message):
         )
         uid=message.from_user.id
         kb=ikb([
-            [btn(f"🎵 MP3 {size_label(sz_mp3)}",  callback=f"yt_mp3_{uid}"),
-             btn(f"🎬 360p {size_label(sz_360)}", callback=f"yt_360_{uid}")],
-            [btn(f"📺 720p {size_label(sz_720)}", callback=f"yt_720_{uid}"),
-             btn(f"🖥 1080p {size_label(sz_1080)}",callback=f"yt_1080_{uid}")],
-            [btn("❌ Batal", callback=f"yt_cancel_{uid}")],
+            [btn(f"🎵 MP3 {size_label(sz_mp3)}",  callback=f"yt_mp3_{uid}",style="success"),
+             btn(f"🎬 360p {size_label(sz_360)}", callback=f"yt_360_{uid}",style="primary")],
+            [btn(f"📺 720p {size_label(sz_720)}", callback=f"yt_720_{uid}",style="primary"),
+             btn(f"🖥 1080p {size_label(sz_1080)}",callback=f"yt_1080_{uid}",style="primary")],
+            [btn("❌ Batal", callback=f"yt_cancel_{uid}",style="danger")],
         ])
         await _edit_or_reply(wait, text, markup=kb)
     except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
@@ -3518,35 +3975,68 @@ async def email_handler(client, message):
 # ─── CRYPTO / KURS ─────────────────────────────────────────────────────────
 @app.on_message(cmd("crypto","coin"))
 async def crypto_handler(client, message):
-    coin=(get_args(message).upper() if not get_args(message) else "BTC")
-    wait=await _send_loading(message,f"💱 _Cek {coin}..._")
+    query = get_args(message).strip()
+    if not query:
+        return await _bot_reply(message, "💡 `/crypto <nama/simbol>`\nContoh: `/crypto btc` `/crypto ethereum` `/crypto sol`")
+    wait = await _send_loading(message, f"🔍 _Cek {query.upper()}..._")
     try:
-        data=json.loads(http_get(f"https://api.coingecko.com/api/v3/simple/price?ids={coin.lower()}&vs_currencies=usd,idr&include_24hr_change=true&include_market_cap=true"))
-        # Coba id langsung, atau search
-        if not data:
-            sdata=json.loads(http_get(f"https://api.coingecko.com/api/v3/search?query={urllib.parse.quote(coin)}"))
-            coins=sdata.get("coins",[])
-            if not coins: return await _edit_or_reply(wait,f"❌ Coin `{coin}` tidak ditemukan!")
-            coin_id=coins[0]["id"]; coin_sym=coins[0]["symbol"].upper()
-            data=json.loads(http_get(f"https://api.coingecko.com/api/v3/simple/price?ids={coin_id}&vs_currencies=usd,idr&include_24hr_change=true&include_market_cap=true"))
-            info=data.get(coin_id,{})
-        else:
-            coin_sym=coin
-            info=data.get(coin.lower(),{})
-        if not info: return await _edit_or_reply(wait,f"❌ Coin `{coin}` tidak ditemukan!")
-        usd=info.get("usd",0); idr=info.get("idr",0)
-        chg=info.get("usd_24h_change",0) or 0
-        mcap=info.get("usd_market_cap",0)
-        arrow="📈" if chg>=0 else "📉"
-        text=(
-            f"💱 **{coin_sym}**\n\n"
-            f"💵 USD    : `${usd:,.4f}`\n"
-            f"🇮🇩 IDR    : `Rp {idr:,.0f}`\n"
-            f"{arrow} 24h    : `{chg:+.2f}%`\n"
-            f"💎 Market Cap: `${mcap:,.0f}`"
+        # Search coin dulu
+        sdata = json.loads(http_get(f"https://api.coingecko.com/api/v3/search?query={urllib.parse.quote(query)}"))
+        coins = sdata.get("coins", [])
+        if not coins:
+            return await _edit_or_reply(wait, f"❌ Coin `{query}` tidak ditemukan!")
+        coin_id  = coins[0]["id"]
+        coin_sym = coins[0]["symbol"].upper()
+        coin_name = coins[0]["name"]
+
+        # Ambil data lengkap
+        d = json.loads(http_get(
+            f"https://api.coingecko.com/api/v3/coins/{coin_id}"
+            f"?localization=false&tickers=false&community_data=false&developer_data=false"
+        ))
+        md = d.get("market_data", {})
+
+        usd      = md.get("current_price",{}).get("usd", 0)
+        idr      = md.get("current_price",{}).get("idr", 0)
+        chg_1h   = md.get("price_change_percentage_1h_in_currency",{}).get("usd", 0) or 0
+        chg_24h  = md.get("price_change_percentage_24h", 0) or 0
+        chg_7d   = md.get("price_change_percentage_7d", 0) or 0
+        mcap     = md.get("market_cap",{}).get("usd", 0)
+        vol      = md.get("total_volume",{}).get("usd", 0)
+        supply   = md.get("circulating_supply", 0)
+        ath      = md.get("ath",{}).get("usd", 0)
+        atl      = md.get("atl",{}).get("usd", 0)
+        rank     = d.get("market_cap_rank", "?")
+
+        def arrow(v): return "📈" if v >= 0 else "📉"
+        def fmt_usd(v):
+            if v >= 1: return f"${v:,.4f}"
+            elif v >= 0.0001: return f"${v:.6f}"
+            else: return f"${v:.10f}"
+
+        text = (
+            f"🪙 **{coin_name} ({coin_sym})**\n"
+            f"📊 Rank #{rank}\n\n"
+            f"💵 **Harga**\n"
+            f"  USD : `{fmt_usd(usd)}`\n"
+            f"  IDR : `Rp {idr:,.0f}`\n\n"
+            f"📉📈 **Perubahan**\n"
+            f"  1h  : `{arrow(chg_1h)} {chg_1h:+.2f}%`\n"
+            f"  24h : `{arrow(chg_24h)} {chg_24h:+.2f}%`\n"
+            f"  7d  : `{arrow(chg_7d)} {chg_7d:+.2f}%`\n\n"
+            f"📦 **Market**\n"
+            f"  Cap    : `${mcap:,.0f}`\n"
+            f"  Volume : `${vol:,.0f}`\n"
+            f"  Supply : `{supply:,.0f} {coin_sym}`\n\n"
+            f"🏆 ATH : `{fmt_usd(ath)}`\n"
+            f"📉 ATL : `{fmt_usd(atl)}`"
         )
-        await _edit_or_reply(wait,text)
-    except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
+        await _edit_or_reply(wait, text, markup=ikb([
+            [btn(f"🔄 Convert {coin_sym}", callback=f"crypto_conv_{coin_sym}", style="primary"),
+             btn("📊 CoinGecko", url=f"https://www.coingecko.com/en/coins/{coin_id}")]
+        ]))
+    except Exception as e:
+        await _edit_or_reply(wait, f"❌ `{esc(str(e))}`")
 
 @app.on_message(cmd("kurs","rate"))
 async def kurs_handler(client, message):
@@ -3565,6 +4055,176 @@ async def kurs_handler(client, message):
         )
         await _edit_or_reply(wait,text)
     except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
+
+
+@app.on_message(cmd("convert","conv","c"))
+async def convert_handler(client, message):
+    args = get_args(message).strip().upper().split()
+    # Parse format fleksibel:
+    # "usd idr" / "1 usd idr" / "usd idr 1" / "100 idr usd"
+    amount = 1.0
+    from_cur = None
+    to_cur = None
+
+    tokens = []
+    for a in args:
+        try:
+            amount = float(a.replace(",","."))
+        except:
+            tokens.append(a)
+
+    if len(tokens) >= 2:
+        from_cur, to_cur = tokens[0], tokens[1]
+    elif len(tokens) == 1:
+        return await _bot_reply(message,
+            "💡 Format: `/convert <from> <to>` atau `/convert <jumlah> <from> <to>`\n\n"
+            "Contoh:\n"
+            "`/convert usd idr`\n"
+            "`/convert 1 btc idr`\n"
+            "`/convert 50000 idr usd`\n"
+            "`/convert eth usdt`")
+    else:
+        return await _bot_reply(message,
+            "💡 Format: `/convert <from> <to>` atau `/convert <jumlah> <from> <to>`\n\n"
+            "Contoh:\n"
+            "`/convert usd idr`\n"
+            "`/convert 1 btc idr`\n"
+            "`/convert 50000 idr usd`\n"
+            "`/convert eth usdt`")
+
+    wait = await _send_loading(message, f"💱 _Convert {amount:g} {from_cur} → {to_cur}..._")
+    try:
+        result = None
+        method = ""
+
+        # Daftar fiat currencies
+        FIAT = {"USD","IDR","EUR","GBP","JPY","SGD","MYR","AUD","CAD","CHF","CNY","HKD","KRW","THB","PHP","VND","INR","SAR","AED","BRL","MXN","TRY","RUB","ZAR","NOK","SEK","DKK","NZD","PKR"}
+
+        from_is_fiat = from_cur in FIAT
+        to_is_fiat   = to_cur   in FIAT
+
+        # ── Metode 1: Keduanya fiat → ExchangeRate API ──
+        if from_is_fiat and to_is_fiat:
+            data = json.loads(http_get(f"https://api.exchangerate-api.com/v4/latest/{from_cur}"))
+            rates = data.get("rates", {})
+            if to_cur not in rates:
+                return await _edit_or_reply(wait, f"❌ Mata uang `{to_cur}` tidak dikenali!")
+            rate = rates[to_cur]
+            result = amount * rate
+            method = "ExchangeRate-API"
+
+        # ── Metode 2: Crypto involved → CoinGecko ──
+        else:
+            # Normalize crypto symbol ke CoinGecko id
+            CRYPTO_MAP = {
+                "BTC":"bitcoin","ETH":"ethereum","BNB":"binancecoin","USDT":"tether",
+                "SOL":"solana","XRP":"ripple","DOGE":"dogecoin","ADA":"cardano",
+                "MATIC":"matic-network","DOT":"polkadot","LINK":"chainlink",
+                "LTC":"litecoin","BCH":"bitcoin-cash","AVAX":"avalanche-2",
+                "UNI":"uniswap","ATOM":"cosmos","TRX":"tron","NEAR":"near",
+                "FTM":"fantom","OP":"optimism","ARB":"arbitrum","TON":"the-open-network",
+                "SHIB":"shiba-inu","PEPE":"pepe","NOT":"notcoin",
+            }
+
+            from_id = CRYPTO_MAP.get(from_cur, from_cur.lower())
+            to_id   = CRYPTO_MAP.get(to_cur,   to_cur.lower())
+
+            if not from_is_fiat and to_is_fiat:
+                # Crypto → Fiat: selalu search dulu biar dapat id yang benar
+                sdata = json.loads(http_get(f"https://api.coingecko.com/api/v3/search?query={from_cur}"))
+                coins = sdata.get("coins", [])
+                if not coins:
+                    return await _edit_or_reply(wait, f"❌ Coin `{from_cur}` tidak ditemukan di CoinGecko!")
+                from_id = coins[0]["id"]
+                from_cur = coins[0]["symbol"].upper()
+                data = json.loads(http_get(
+                    f"https://api.coingecko.com/api/v3/simple/price?ids={from_id}&vs_currencies={to_cur.lower()}"
+                ))
+                if not data or from_id not in data:
+                    return await _edit_or_reply(wait, f"❌ Tidak bisa fetch harga `{from_cur}`!")
+                rate = data[from_id][to_cur.lower()]
+                result = amount * rate
+                method = "CoinGecko"
+
+            elif from_is_fiat and not to_is_fiat:
+                # Fiat → Crypto: selalu search dulu
+                sdata = json.loads(http_get(f"https://api.coingecko.com/api/v3/search?query={to_cur}"))
+                coins = sdata.get("coins", [])
+                if not coins:
+                    return await _edit_or_reply(wait, f"❌ Coin `{to_cur}` tidak ditemukan di CoinGecko!")
+                to_id = coins[0]["id"]
+                to_cur = coins[0]["symbol"].upper()
+                data = json.loads(http_get(
+                    f"https://api.coingecko.com/api/v3/simple/price?ids={to_id}&vs_currencies={from_cur.lower()}"
+                ))
+                if not data or to_id not in data:
+                    return await _edit_or_reply(wait, f"❌ Tidak bisa fetch harga `{to_cur}`!")
+                rate_per_fiat = data[to_id][from_cur.lower()]
+                result = amount / rate_per_fiat
+                method = "CoinGecko"
+
+            else:
+                # Crypto → Crypto: via USD
+                data = json.loads(http_get(
+                    f"https://api.coingecko.com/api/v3/simple/price?ids={from_id},{to_id}&vs_currencies=usd"
+                ))
+                from_usd = data.get(from_id, {}).get("usd", 0)
+                to_usd   = data.get(to_id,   {}).get("usd", 0)
+                if not from_usd or not to_usd:
+                    return await _edit_or_reply(wait, f"❌ Tidak bisa fetch harga `{from_cur}` atau `{to_cur}`")
+                result = amount * from_usd / to_usd
+                method = "CoinGecko"
+
+        # Format result
+        if result >= 1000000:
+            res_str = f"{result:,.2f}"
+        elif result >= 1:
+            res_str = f"{result:,.4f}"
+        elif result >= 0.0001:
+            res_str = f"{result:.6f}"
+        else:
+            res_str = f"{result:.10f}"
+
+        amt_str = f"{amount:g}"
+
+        swap_cb = f"conv_swap_{amount}|{from_cur}|{to_cur}"
+        text = (
+            f"🐸 **Konversi**\n\n"
+            f"`{amt_str} {from_cur}` = **`{res_str} {to_cur}`**\n\n"
+            f"_via {method}_"
+        )
+        await _edit_or_reply(wait, text, markup=ikb([
+            [btn(f"🔄 {to_cur} → {from_cur}", callback=swap_cb, style="success"),
+             btn("🐸 CoinGecko", url=f"https://www.coingecko.com/en/coins/search?query={from_cur}")]
+        ]))
+
+    except Exception as e:
+        await _edit_or_reply(wait, f"❌ `{esc(str(e))}`")
+
+@app.on_callback_query(filters.regex(r"^conv_swap_"))
+async def conv_swap_cb(client, callback):
+    await callback.answer()
+    try:
+        # format: conv_swap_<amount>|<from>|<to>
+        data = callback.data[10:]  # hapus "conv_swap_"
+        parts = data.split("|")
+        amount = float(parts[0])
+        from_cur = parts[1]
+        to_cur   = parts[2]
+
+        class FakeMsg:
+            chat = callback.message.chat
+            from_user = callback.from_user
+            reply_to_message = None
+            command = ["convert", str(amount), to_cur, from_cur]
+            text = f"/convert {amount} {to_cur} {from_cur}"
+            caption = None
+
+        await convert_handler(client, FakeMsg())
+        try: await callback.message.delete()
+        except: pass
+    except Exception as e:
+        await callback.message.edit_text(f"❌ `{esc(str(e))}`")
 
 # ─── NEWS ──────────────────────────────────────────────────────────────────
 @app.on_message(cmd("news","berita"))
@@ -3602,51 +4262,6 @@ async def news_handler(client, message):
         except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
 
 # ─── GAME STATS ────────────────────────────────────────────────────────────
-@app.on_message(cmd("mlbb","ml"))
-async def mlbb_handler(client, message):
-    args=get_args(message)
-    tokens=args.split()
-    if not args: return await _bot_reply(message,"🎮 **Mobile Legends**\n\n`/ml <user_id> <zone_id>`\nContoh: `/ml 123456789 1234\n\nCara cek ID: Buka profil → titik 3 → ID")
-    if len(tokens)<2: return await _bot_reply(message,"🎮 Format: /ml <user_id> <zone_id>`\nContoh: `/ml 123456789 1234`")
-    uid,zoneid=tokens[0],tokens[1]
-    wait=await _send_loading(message,"🎮 _Cek akun MLBB..._")
-    try:
-        payload=json.dumps({"uid":uid,"zoneId":zoneid}).encode()
-        req=urllib.request.Request(
-            "https://api.isan.eu.org/nickname/ml",
-            data=payload,
-            headers={"Content-Type":"application/json"}
-        )
-        with urllib.request.urlopen(req,timeout=15) as r: data=json.loads(r.read())
-        if not data.get("success"): return await _edit_or_reply(wait,f"❌ {data.get('message','Akun tidak ditemukan')}")
-        name=data.get("name","?")
-        await _edit_or_reply(wait,
-            f"🎮 **Mobile Legends**\n\n"
-            f"👤 Nama   : **{esc(name)}**\n"
-            f"🆔 ID     : `{uid}` (`{zoneid}`)"
-        )
-    except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
-
-@app.on_message(cmd("ff","freefire"))
-async def ff_handler(client, message):
-    uid=get_args(message)
-    if not uid: return await _bot_reply(message,"Usage: /ff <uid>")
-    wait=await _send_loading(message,"🎮 _Cek akun Free Fire..._")
-    try:
-        data=json.loads(http_get(f"https://api.isan.eu.org/nickname/ff?id={uid}"))
-        if not data.get("success"): return await _edit_or_reply(wait,f"❌ {data.get('message','Akun tidak ditemukan')}")
-        name=data.get("name","?")
-        await _edit_or_reply(wait,
-            f"🎮 **Free Fire**\n\n"
-            f"👤 Nama : **{esc(name)}**\n"
-            f"🆔 UID  : `{uid}`"
-        )
-    except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
-
-# ─── RANDOM / FUN ──────────────────────────────────────────────────────────
-# Music search results storage {uid: [{"title","url","duration","thumbnail"}]}
-music_results = {}
-
 @app.on_message(cmd("music","lagu","song"))
 async def music_handler(client, message):
     query = get_args(message)
@@ -3690,10 +4305,10 @@ async def music_handler(client, message):
         rows = []
         for i, r in enumerate(results):
             rows.append([
-                btn(f"🎵 {i+1}. MP3", callback=f"music_dl_mp3_{uid}_{i}"),
-                btn(f"🎬 MP4", callback=f"music_dl_mp4_{uid}_{i}"),
+                btn(f"🎵 {i+1}. MP3", callback=f"music_dl_mp3_{uid}_{i}",style="success"),
+                btn(f"🎬 MP4", callback=f"music_dl_mp4_{uid}_{i}",style="primary"),
             ])
-        rows.append([btn("❌ Batal", callback=f"music_cancel_{uid}")])
+        rows.append([btn("❌ Batal", callback=f"music_cancel_{uid}",style="danger")])
 
         await wait.edit_text(text, reply_markup=ikb(rows))
     except Exception as e:
@@ -3749,6 +4364,174 @@ async def maps_handler(client, message):
         await message.reply(f"📍 **{esc(name[:100])}**\n🗺 `{lat}, {lon}`\n[Buka di Maps](https://maps.google.com/?q={lat},{lon})")
     except Exception as e: await _edit_or_reply(wait,f"❌ `{esc(str(e))}`")
 
+
+
+# ═══════════════════════════════════
+# GOOGLE SEARCH
+# WIKIPEDIA
+# ═══════════════════════════════════
+@app.on_message(cmd("wiki","wikipedia","wp"))
+async def wiki_handler(client, message):
+    query = get_args(message)
+    if not query:
+        return await _bot_reply(message, "💡 `/wiki <topik>`\nContoh: `/wiki Soekarno` `/wiki Python programming`")
+    wait = await _send_loading(message, "📖 _Mencari di Wikipedia..._")
+    try:
+        # auto detect bahasa — coba ID dulu, fallback EN
+        def fetch_wiki(lang):
+            url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{urllib.parse.quote(query.replace(' ','_'))}"
+            return json.loads(http_get(url))
+        try:
+            data = fetch_wiki("id")
+            if data.get("type") == "disambiguation" or not data.get("extract"):
+                raise Exception("coba EN")
+        except:
+            data = fetch_wiki("en")
+        title   = data.get("title","?")
+        extract = data.get("extract","Tidak ada ringkasan.")
+        url     = data.get("content_urls",{}).get("desktop",{}).get("page","")
+        img     = data.get("thumbnail",{}).get("source","")
+        # Potong jika terlalu panjang
+        if len(extract) > 800:
+            extract = extract[:800].rsplit(".",1)[0] + "."
+        txt = f"📖 **{esc(title)}**\n{esc(extract)}"
+
+        if url:
+            txt += f"\n[📎 Baca selengkapnya]({url})"
+
+        await wait.delete()
+        if img:
+            try:
+                await message.reply_photo(img, caption=txt)
+                return
+            except: pass
+        await message.reply(txt, disable_web_page_preview=True)
+    except Exception as e:
+        await _edit_or_reply(wait, f"❌ Artikel `{esc(query)}` tidak ditemukan!\nCoba kata kunci yang lebih spesifik.")
+
+
+# ═══════════════════════════════════
+# REMOVE BACKGROUND
+# ═══════════════════════════════════
+# SAMBUNG KATA (Word Chain Game)
+# ═══════════════════════════════════
+sambung_kata_data = {}  # {chat_id: {"active":bool, "last_word":"...", "last_user":uid, "used":set()}}
+
+@app.on_message(cmd("sambungkata","sk","wordchain"))
+async def sambungkata_cmd(client, message):
+    chat_id = message.chat.id
+    args = get_args(message).strip().lower()
+    
+    if args in ("stop","berhenti","end"):
+        if chat_id in sambung_kata_data and sambung_kata_data[chat_id]["active"]:
+            del sambung_kata_data[chat_id]
+            return await message.reply("🛑 **Sambung Kata dihentikan!**")
+        return await message.reply("❌ Tidak ada game yang berjalan.")
+    
+    if chat_id in sambung_kata_data and sambung_kata_data[chat_id]["active"]:
+        return await message.reply(
+            f"⚠️ Game sudah berjalan!\n"
+
+            f"Kata terakhir: **{sambung_kata_data[chat_id]['last_word'].upper()}**\n"
+
+            f"Balas dengan kata yang diawali huruf **{sambung_kata_data[chat_id]['last_word'][-1].upper()}**\n"
+
+            f"Kirim `/sk stop` untuk berhenti."
+        )
+    
+    # Mulai game baru
+    if args:
+        start_word = args
+    else:
+        import random
+        starters = ["makan","buku","api","ikan","nasi","ulat","tangan","naga","air","rumah","hutan","nila","ayam","mobil","langit","tidur","rantai","ingat","tahun","naik","kucing","gajah","harimau","udang","guru","ujian","nanas","semut","tikus","kursi"]
+        start_word = random.choice(starters)
+    
+    sambung_kata_data[chat_id] = {
+        "active": True,
+        "last_word": start_word,
+        "last_user": 0,
+        "used": {start_word},
+        "score": {}
+    }
+    await message.reply(
+        f"🎮 **SAMBUNG KATA DIMULAI!**\n"
+
+        f"Kata pertama: **{start_word.upper()}**\n"
+
+        f"➡️ Balas pesan ini dengan kata yang diawali huruf **{start_word[-1].upper()}**\n"
+
+        f"❌ Tidak boleh mengulang kata yang sudah dipakai\n"
+
+        f"❌ Satu orang tidak boleh jawab 2x berturut-turut\n"
+
+        f"_Kirim `/sk stop` untuk berhenti_",
+        reply_markup=ikb([[btn("🛑 Stop Game", callback=f"sk_stop_{chat_id}", style="danger")]])
+    )
+
+@app.on_message(filters.reply & filters.text & ~filters.command([]))
+async def sambungkata_reply(client, message):
+    chat_id = message.chat.id
+    if chat_id not in sambung_kata_data or not sambung_kata_data[chat_id]["active"]:
+        return
+    # Harus reply ke pesan bot
+    reply = message.reply_to_message
+    if not reply or reply.from_user.id != app.me.id:
+        return
+    
+    uid = message.from_user.id if message.from_user else 0
+    uname = message.from_user.first_name if message.from_user else "User"
+    data = sambung_kata_data[chat_id]
+    word = message.text.strip().lower().split()[0]  # ambil kata pertama saja
+    
+    # Filter hanya huruf
+    import re as _re
+    if not _re.match(r"^[a-zA-Z]+$", word):
+        return
+    
+    last_word = data["last_word"]
+    last_char = last_word[-1].upper()
+    
+    # Cek giliran
+    if data["last_user"] == uid:
+        return await message.reply(f"⚠️ **{esc(uname)}**, tunggu orang lain dulu!", reply_to_message_id=message.id)
+    
+    # Cek huruf awal
+    if word[0].upper() != last_char:
+        return await message.reply(
+            f"❌ **{esc(uname)}** salah!\n"
+
+            f"Kata harus diawali huruf **{last_char}**\n"
+
+            f"Kata kamu: `{word.upper()}`",
+            reply_to_message_id=message.id
+        )
+    
+    # Cek kata sudah dipakai
+    if word in data["used"]:
+        return await message.reply(
+            f"❌ Kata **{word.upper()}** sudah pernah dipakai!\n"
+
+            f"Coba kata lain yang diawali **{last_char}**",
+            reply_to_message_id=message.id
+        )
+    
+    # Valid!
+    data["last_word"] = word
+    data["last_user"] = uid
+    data["used"].add(word)
+    data["score"][uid] = data["score"].get(uid, 0) + 1
+    
+    score = data["score"][uid]
+    total = len(data["used"]) - 1
+    
+    next_char = word[-1].upper()
+    resp = await message.reply(
+        f"✅ **{esc(uname)}** — `{word.upper()}` (+1 poin, total: {score})\n"
+
+        f"Kata ke-**{total}** | Lanjutkan dengan huruf **{next_char}**",
+        reply_to_message_id=message.id
+    )
 
 if __name__=="__main__":
     import logging
