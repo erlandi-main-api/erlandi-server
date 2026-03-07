@@ -473,8 +473,8 @@ html, body {
   color: var(--dim);
 }
 
-/* ══ VAULT HEADER ══ */
-.vault-hdr {
+/* ══ Erlandi 2FA Server HEADER ══ */
+.Erlandi 2FA Server-hdr {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 14px;
 }
@@ -524,7 +524,7 @@ html, body {
   font-size: 12px; cursor: pointer;
 }
 
-/* ══ VAULT ITEMS ══ */
+/* ══ Erlandi 2FA Server ITEMS ══ */
 .vitem {
   background: linear-gradient(135deg, rgba(0,0,0,0.6), rgba(0,17,26,0.8));
   border: 1px solid rgba(0,255,255,0.1);
@@ -645,7 +645,7 @@ html, body {
         <div class="shield-inner">🔐</div>
       </div>
     </div>
-    <div class="brand" data-text="2FA VAULT">2FA VAULT</div>
+    <div class="brand" data-text="2FA Erlandi 2FA Server">2FA Erlandi 2FA Server</div>
     <div class="tagline">// ERLANDI SERVER &nbsp;·&nbsp; MULTI-PLATFORM AUTH //</div>
   </div>
 
@@ -711,28 +711,28 @@ html, body {
     <button class="cbtn" id="cpyBtn" onclick="doCopy()">⬡ &nbsp; COPY CODE &nbsp; ⬡</button>
   </div>
 
-  <div class="divider"><span>VAULT STORAGE</span></div>
+  <div class="divider"><span>Erlandi 2FA Server STORAGE</span></div>
 
-  <!-- VAULT CARD -->
+  <!-- Erlandi 2FA Server CARD -->
   <div class="card">
     <div class="tl"></div><div class="tr"></div>
     <div class="bl"></div><div class="br"></div>
-    <div class="vault-hdr">
+    <div class="Erlandi 2FA Server-hdr">
       <div class="slabel c5" style="margin:0">SAVED ACCOUNTS <div class="sl-bar"></div></div>
       <button class="addbtn" onclick="toggleAdd()">+ ADD</button>
     </div>
 
     <div class="addform" id="addForm">
-      <div class="slabel c5" style="margin-bottom:10px">NEW VAULT ENTRY <div class="sl-bar"></div></div>
+      <div class="slabel c5" style="margin-bottom:10px">NEW Erlandi 2FA Server ENTRY <div class="sl-bar"></div></div>
       <input class="cinput" id="aName" placeholder="ACCOUNT_NAME...">
       <input class="cinput" id="aSecret" placeholder="SECRET_KEY...">
       <div class="fbtns">
         <button class="cancelbtn" onclick="toggleAdd()">CANCEL</button>
-        <button class="savebtn" onclick="saveVault()">⬡ SAVE ENTRY</button>
+        <button class="savebtn" onclick="saveErlandi 2FA Server()">⬡ SAVE ENTRY</button>
       </div>
     </div>
 
-    <div id="vaultEl"></div>
+    <div id="Erlandi 2FA ServerEl"></div>
   </div>
 
   <div class="footer">
@@ -810,7 +810,7 @@ async function totp(s){
 }
 
 // ══ STATE ══
-let atimer=null, vault=JSON.parse(localStorage.getItem('elv2')||'[]');
+let atimer=null, Erlandi 2FA Server=JSON.parse(localStorage.getItem('elv2')||'[]');
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
@@ -891,49 +891,49 @@ async function doCopy(){
   if(tg)tg.HapticFeedback?.notificationOccurred('success');
 }
 
-// ══ VAULT ══
+// ══ Erlandi 2FA Server ══
 function toggleAdd(){
   const f=document.getElementById('addForm');
   f.classList.toggle('show');
   if(f.classList.contains('show'))document.getElementById('aName').focus();
 }
 
-function saveVault(){
+function saveErlandi 2FA Server(){
   const n=document.getElementById('aName').value.trim();
   const s=document.getElementById('aSecret').value.trim();
   if(!n||!s)return;
   try{
     b32dec(s);
-    vault.push({name:n,secret:s});
-    localStorage.setItem('elv2',JSON.stringify(vault));
+    Erlandi 2FA Server.push({name:n,secret:s});
+    localStorage.setItem('elv2',JSON.stringify(Erlandi 2FA Server));
     document.getElementById('aName').value='';
     document.getElementById('aSecret').value='';
     document.getElementById('addForm').classList.remove('show');
-    renderVault();
+    renderErlandi 2FA Server();
     if(tg)tg.HapticFeedback?.notificationOccurred('success');
   }catch{alert('INVALID SECRET KEY');}
 }
 
-function delVault(i){
-  if(!confirm('DELETE "'+vault[i].name+'" FROM VAULT?'))return;
-  vault.splice(i,1);
-  localStorage.setItem('elv2',JSON.stringify(vault));
-  renderVault();
+function delErlandi 2FA Server(i){
+  if(!confirm('DELETE "'+Erlandi 2FA Server[i].name+'" FROM Erlandi 2FA Server?'))return;
+  Erlandi 2FA Server.splice(i,1);
+  localStorage.setItem('elv2',JSON.stringify(Erlandi 2FA Server));
+  renderErlandi 2FA Server();
 }
 
 const ICONS=['🔑','🌐','📱','💻','🏦','🛡','⚙️','🔒','📧','🎮','🎯','🔷'];
 const COLORS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
 let vtimers={};
 
-function renderVault(){
+function renderErlandi 2FA Server(){
   Object.values(vtimers).forEach(t=>clearInterval(t));vtimers={};
-  const el=document.getElementById('vaultEl');
-  if(!vault.length){
-    el.innerHTML='<div class="empty-v"><span class="empty-icon">🗄</span>NO ENTRIES IN VAULT<br>CLICK [+ ADD] TO STORE AN ACCOUNT</div>';
+  const el=document.getElementById('Erlandi 2FA ServerEl');
+  if(!Erlandi 2FA Server.length){
+    el.innerHTML='<div class="empty-v"><span class="empty-icon">🗄</span>NO ENTRIES IN Erlandi 2FA Server<br>CLICK [+ ADD] TO STORE AN ACCOUNT</div>';
     return;
   }
-  el.innerHTML=vault.map((a,i)=>`
-    <div class="vitem" id="vi_${i}" onclick="loadVault(${i})" style="--vc:${COLORS[i%COLORS.length]}">
+  el.innerHTML=Erlandi 2FA Server.map((a,i)=>`
+    <div class="vitem" id="vi_${i}" onclick="loadErlandi 2FA Server(${i})" style="--vc:${COLORS[i%COLORS.length]}">
       <div class="vicon" style="border-color:${COLORS[i%COLORS.length]}33;background:${COLORS[i%COLORS.length]}11">${ICONS[i%ICONS.length]}</div>
       <div class="vinfo">
         <div class="vname">${a.name}</div>
@@ -946,11 +946,11 @@ function renderVault(){
           stroke-dasharray="87.96" stroke-dashoffset="0"
           transform="rotate(-90 18 18)"/>
       </svg>
-      <button class="delbtn" onclick="event.stopPropagation();delVault(${i})">✕</button>
+      <button class="delbtn" onclick="event.stopPropagation();delErlandi 2FA Server(${i})">✕</button>
     </div>
   `).join('');
 
-  vault.forEach((a,i)=>{
+  Erlandi 2FA Server.forEach((a,i)=>{
     async function upd(){
       try{
         const code=await totp(a.secret);
@@ -966,15 +966,15 @@ function renderVault(){
   });
 }
 
-function loadVault(i){
-  const a=vault[i];
+function loadErlandi 2FA Server(i){
+  const a=Erlandi 2FA Server[i];
   document.getElementById('secInput').value=a.secret;
   document.getElementById('clrBtn').style.display='block';
   doGenerate(a.secret,a.name);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-renderVault();
+renderErlandi 2FA Server();
 </script>
 </body>
 </html>
