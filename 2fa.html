@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>2FA Generator — Erlandi Server</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--tg-theme-bg-color, #1a1a2e);
+    color: var(--tg-theme-text-color, #fff);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+  }
+
+  .card {
+    background: var(--tg-theme-secondary-bg-color, #16213e);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .logo-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 32px;
+  }
+
+  .logo h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--tg-theme-text-color, #fff);
+  }
+
+  .logo p {
+    font-size: 13px;
+    color: var(--tg-theme-hint-color, #888);
+    margin-top: 4px;
+  }
+
+  .section {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tg-theme-hint-color, #888);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 48px 14px 16px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: var(--tg-theme-bg-color, #0f3460);
+    color: var(--tg-theme-text-color, #fff);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: #667eea;
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--tg-theme-hint-color, #666);
+  }
+
+  .input-clear {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--tg-theme-hint-color, #888);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    display: none;
+  }
+
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+
+  .btn-generate:active { transform: scale(0.97); opacity: 0.9; }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .result-card {
+    background: var(--tg-theme-bg-color, #0f3460);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    display: none;
+    margin-top: 20px;
+  }
+
+  .result-card.show { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .otp-code {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #667eea;
+    font-variant-numeric: tabular-nums;
+    margin: 8px 0;
+  }
+
+  .otp-label {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color, #888);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .otp-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tg-theme-text-color, #fff);
+    margin-bottom: 12px;
+  }
+
+  .progress-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+    margin: 12px 0 6px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    transition: width 1s linear;
+  }
+
+  .progress-bar.warning { background: linear-gradient(90deg, #f093fb, #f5576c); }
+
+  .timer-text {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color, #888);
+    text-align: center;
+  }
+
+  .btn-copy {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #667eea;
+    background: transparent;
+    color: #667eea;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-copy:active { background: rgba(102,126,234,0.15); }
+  .btn-copy.copied { border-color: #4caf50; color: #4caf50; }
+
+  .saved-list {
+    margin-top: 24px;
+  }
+
+  .saved-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .saved-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--tg-theme-hint-color, #888);
+  }
+
+  .btn-add {
+    background: rgba(102,126,234,0.2);
+    border: none;
+    border-radius: 8px;
+    color: #667eea;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  .saved-item {
+    background: var(--tg-theme-bg-color, #0f3460);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .saved-item:active { opacity: 0.7; }
+
+  .saved-item-info { flex: 1; }
+  .saved-item-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--tg-theme-text-color, #fff);
+  }
+  .saved-item-code {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #667eea;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .saved-item-mini-progress {
+    width: 40px;
+    height: 40px;
+    margin-left: 12px;
+  }
+
+  .mini-ring {
+    transform: rotate(-90deg);
+  }
+
+  .mini-ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 3; }
+  .mini-ring-fg { fill: none; stroke: #667eea; stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .mini-ring-fg.warning { stroke: #f5576c; }
+
+  .btn-del {
+    background: rgba(245,87,108,0.15);
+    border: none;
+    border-radius: 8px;
+    color: #f5576c;
+    font-size: 18px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    margin-left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .add-form {
+    background: var(--tg-theme-bg-color, #0f3460);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .add-form.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .add-form input {
+    margin-bottom: 10px;
+  }
+
+  .add-form-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-save {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #667eea;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-cancel-add {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--tg-theme-hint-color, #888);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .error-msg {
+    background: rgba(245,87,108,0.15);
+    border: 1px solid rgba(245,87,108,0.3);
+    border-radius: 10px;
+    color: #f5576c;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 20px 0;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--tg-theme-hint-color, #666);
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🔐</div>
+    <h1>2FA Generator</h1>
+    <p>Erlandi Server Bot</p>
+  </div>
+
+  <!-- Input secret -->
+  <div class="section">
+    <label>Secret Key</label>
+    <div class="input-wrap">
+      <input type="text" id="secretInput" placeholder="Masukkan secret key 2FA..." autocomplete="off" spellcheck="false">
+      <button class="input-clear" id="clearBtn" onclick="clearInput()">✕</button>
+    </div>
+    <div class="error-msg" id="errorMsg">❌ Secret key tidak valid!</div>
+  </div>
+
+  <button class="btn-generate" onclick="generateOTP()">
+    🔑 Generate Code
+  </button>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="otp-label">Kode 2FA Kamu</div>
+    <div class="otp-name" id="resultName"></div>
+    <div class="otp-code" id="otpCode">------</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="timer-text" id="timerText">Berlaku 30 detik</div>
+    <button class="btn-copy" id="copyBtn" onclick="copyCode()">
+      📋 Salin Kode
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Saved accounts -->
+  <div class="saved-list">
+    <div class="saved-header">
+      <span class="saved-title">💾 Tersimpan</span>
+      <button class="btn-add" onclick="toggleAddForm()">+ Tambah</button>
+    </div>
+
+    <!-- Add form -->
+    <div class="add-form" id="addForm">
+      <label>Nama Akun</label>
+      <input type="text" id="addName" placeholder="Contoh: Gmail, Instagram...">
+      <label>Secret Key</label>
+      <input type="text" id="addSecret" placeholder="Secret key 2FA...">
+      <div class="add-form-btns">
+        <button class="btn-cancel-add" onclick="toggleAddForm()">Batal</button>
+        <button class="btn-save" onclick="saveAccount()">💾 Simpan</button>
+      </div>
+    </div>
+
+    <div id="savedContainer"></div>
+    <div id="emptyMsg" style="text-align:center;color:var(--tg-theme-hint-color,#666);font-size:13px;padding:16px 0;">
+      Belum ada akun tersimpan
+    </div>
+  </div>
+
+  <div class="footer">
+    🔒 Secret key hanya tersimpan di perangkat kamu<br>
+    Tidak ada data yang dikirim ke server
+  </div>
+</div>
+
+<script>
+// ── TOTP Implementation ──
+function base32Decode(base32) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = 0, value = 0, output = [];
+  base32 = base32.toUpperCase().replace(/\s/g, '').replace(/=+$/, '');
+  for (let i = 0; i < base32.length; i++) {
+    const idx = chars.indexOf(base32[i]);
+    if (idx === -1) throw new Error('Invalid base32');
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      output.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(output);
+}
+
+async function hmacSHA1(key, data) {
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw', key, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+  );
+  return new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, data));
+}
+
+function int64BE(n) {
+  const buf = new Uint8Array(8);
+  let tmp = n;
+  for (let i = 7; i >= 0; i--) {
+    buf[i] = tmp & 0xff;
+    tmp = Math.floor(tmp / 256);
+  }
+  return buf;
+}
+
+async function getTOTP(secret, period = 30, digits = 6) {
+  const key = base32Decode(secret);
+  const counter = Math.floor(Date.now() / 1000 / period);
+  const msg = int64BE(counter);
+  const mac = await hmacSHA1(key, msg);
+  const offset = mac[mac.length - 1] & 0xf;
+  const code = ((mac[offset] & 0x7f) << 24 |
+                 mac[offset+1] << 16 |
+                 mac[offset+2] << 8 |
+                 mac[offset+3]) % Math.pow(10, digits);
+  return String(code).padStart(digits, '0');
+}
+
+// ── State ──
+let currentTimer = null;
+let savedAccounts = JSON.parse(localStorage.getItem('erlandi_2fa') || '[]');
+
+// ── Init Telegram WebApp ──
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// ── Input handler ──
+document.getElementById('secretInput').addEventListener('input', function() {
+  document.getElementById('clearBtn').style.display = this.value ? 'flex' : 'none';
+  document.getElementById('errorMsg').classList.remove('show');
+});
+
+function clearInput() {
+  document.getElementById('secretInput').value = '';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('errorMsg').classList.remove('show');
+  if (currentTimer) clearInterval(currentTimer);
+}
+
+// ── Generate ──
+async function generateOTP(secret = null, name = null) {
+  const s = secret || document.getElementById('secretInput').value.trim();
+  if (!s) return;
+
+  try {
+    const code = await getTOTP(s);
+    // Valid! show result
+    document.getElementById('errorMsg').classList.remove('show');
+    document.getElementById('resultName').textContent = name || '';
+    document.getElementById('resultCard').classList.add('show');
+    startCountdown(s, name);
+    if (tg) tg.HapticFeedback?.impactOccurred('medium');
+  } catch(e) {
+    document.getElementById('errorMsg').classList.add('show');
+    document.getElementById('resultCard').classList.remove('show');
+  }
+}
+
+function startCountdown(secret, name) {
+  if (currentTimer) clearInterval(currentTimer);
+
+  async function update() {
+    try {
+      const code = await getTOTP(secret);
+      const now = Math.floor(Date.now() / 1000);
+      const remaining = 30 - (now % 30);
+      const pct = (remaining / 30) * 100;
+
+      document.getElementById('otpCode').textContent = code;
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressBar').className = 'progress-bar' + (remaining <= 5 ? ' warning' : '');
+      document.getElementById('timerText').textContent = `Berlaku ${remaining} detik lagi`;
+      document.getElementById('resultName').textContent = name || '';
+    } catch(e) {}
+  }
+
+  update();
+  currentTimer = setInterval(update, 1000);
+}
+
+// ── Copy ──
+async function copyCode() {
+  const code = document.getElementById('otpCode').textContent;
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = '✅ Tersalin!';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.innerHTML = '📋 Salin Kode';
+    btn.classList.remove('copied');
+  }, 2000);
+  if (tg) tg.HapticFeedback?.notificationOccurred('success');
+}
+
+// ── Saved accounts ──
+function toggleAddForm() {
+  const f = document.getElementById('addForm');
+  f.classList.toggle('show');
+  if (f.classList.contains('show')) {
+    document.getElementById('addName').focus();
+  }
+}
+
+function saveAccount() {
+  const name = document.getElementById('addName').value.trim();
+  const secret = document.getElementById('addSecret').value.trim();
+  if (!name || !secret) return;
+  try {
+    base32Decode(secret); // validate
+    savedAccounts.push({ name, secret });
+    localStorage.setItem('erlandi_2fa', JSON.stringify(savedAccounts));
+    document.getElementById('addName').value = '';
+    document.getElementById('addSecret').value = '';
+    document.getElementById('addForm').classList.remove('show');
+    renderSaved();
+    if (tg) tg.HapticFeedback?.notificationOccurred('success');
+  } catch {
+    alert('Secret key tidak valid!');
+  }
+}
+
+function deleteAccount(idx) {
+  if (!confirm(`Hapus "${savedAccounts[idx].name}"?`)) return;
+  savedAccounts.splice(idx, 1);
+  localStorage.setItem('erlandi_2fa', JSON.stringify(savedAccounts));
+  renderSaved();
+}
+
+let savedTimers = {};
+
+function renderSaved() {
+  const container = document.getElementById('savedContainer');
+  const empty = document.getElementById('emptyMsg');
+  Object.values(savedTimers).forEach(t => clearInterval(t));
+  savedTimers = {};
+
+  if (!savedAccounts.length) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  container.innerHTML = savedAccounts.map((acc, i) => `
+    <div class="saved-item" id="saved_${i}" onclick="loadSaved(${i})">
+      <div class="saved-item-info">
+        <div class="saved-item-name">${acc.name}</div>
+        <div class="saved-item-code" id="scode_${i}">------</div>
+      </div>
+      <svg class="saved-item-mini-progress" viewBox="0 0 40 40">
+        <circle class="mini-ring-bg" cx="20" cy="20" r="16"/>
+        <circle class="mini-ring-fg" id="sring_${i}" cx="20" cy="20" r="16"
+          stroke-dasharray="100.53" stroke-dashoffset="0"/>
+      </svg>
+      <button class="btn-del" onclick="event.stopPropagation();deleteAccount(${i})">🗑</button>
+    </div>
+  `).join('');
+
+  savedAccounts.forEach((acc, i) => {
+    async function updateSaved() {
+      try {
+        const code = await getTOTP(acc.secret);
+        const now = Math.floor(Date.now() / 1000);
+        const remaining = 30 - (now % 30);
+        const pct = remaining / 30;
+        const circ = 2 * Math.PI * 16;
+        const offset = circ * (1 - pct);
+        const el = document.getElementById(`scode_${i}`);
+        const ring = document.getElementById(`sring_${i}`);
+        if (el) el.textContent = code;
+        if (ring) {
+          ring.style.strokeDashoffset = offset;
+          ring.className = 'mini-ring-fg' + (remaining <= 5 ? ' warning' : '');
+        }
+      } catch {}
+    }
+    updateSaved();
+    savedTimers[i] = setInterval(updateSaved, 1000);
+  });
+}
+
+function loadSaved(idx) {
+  const acc = savedAccounts[idx];
+  document.getElementById('secretInput').value = acc.secret;
+  document.getElementById('clearBtn').style.display = 'flex';
+  generateOTP(acc.secret, acc.name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderSaved();
+</script>
+</body>
+</html>
