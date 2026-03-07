@@ -7,6 +7,15 @@
   <img src="https://img.shields.io/badge/License-MIT-red?style=flat-square">
 </p>
 
+<p align="center">
+  <b>🤖 Mau coba botnya langsung?</b><br>
+  <a href="https://t.me/UbuntuOs_bot">
+    <img src="https://img.shields.io/badge/Telegram-@UbuntuOs__bot-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white">
+  </a>
+</p>
+
+---
+
 Bot Telegram multifungsi berbasis **Pyrogram** dengan dukungan multi AI, music downloader, group management, wibu zone, dan banyak tools.
 
 ---
@@ -34,22 +43,40 @@ Bot Telegram multifungsi berbasis **Pyrogram** dengan dukungan multi AI, music d
 
 ## 🚀 Cara Deploy
 
+> **bot.sh** adalah script otomatis yang bisa install dependencies, jalankan bot, auto-restart jika crash, stop, dan lihat log.
+>
+> Perintah bot.sh:
+> ```bash
+> ./bot.sh          # install deps & jalankan bot
+> ./bot.sh stop     # hentikan bot
+> ./bot.sh restart  # restart bot
+> ./bot.sh log      # lihat log realtime
+> ./bot.sh status   # cek status bot
+> ./bot.sh install  # install dependencies saja
+> ```
+
+---
+
 ### 📱 Termux (Android)
 
 ```bash
-# Install dependencies
+# 1. Install dependencies sistem
 pkg update && pkg install python ffmpeg git -y
-pip install pyrogram tgcrypto yt-dlp aiohttp requests
 
-# Clone repo
+# 2. Clone repo
 git clone https://github.com/erlandi-main-api/erlandi-server
 cd erlandi-server
 
-# Edit konfigurasi
+# 3. Edit konfigurasi
 nano bot.py
-# Edit baris 13-17, isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+# Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# Jalankan
+# 4. Jalankan pakai bot.sh (auto-install & auto-restart)
+chmod +x bot.sh
+./bot.sh
+
+# Atau jalankan manual
+pip install -r requirements.txt
 python3 bot.py
 ```
 
@@ -58,37 +85,41 @@ python3 bot.py
 ### 🖥️ VPS / Linux (Ubuntu/Debian)
 
 ```bash
-# Update sistem
+# 1. Update sistem
 sudo apt update && sudo apt upgrade -y
+sudo apt install python3 python3-pip ffmpeg git screen -y
 
-# Install dependencies
-sudo apt install python3 python3-pip ffmpeg git -y
-
-# Clone repo
+# 2. Clone repo
 git clone https://github.com/erlandi-main-api/erlandi-server
 cd erlandi-server
 
-# Install Python packages
-pip3 install -r requirements.txt
-
-# Edit konfigurasi
+# 3. Edit konfigurasi
 nano bot.py
-# Edit baris 13-17, isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+# Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# Jalankan langsung
-python3 bot.py
-
-# Atau pakai bot.sh untuk auto-restart
+# 4. Jalankan pakai bot.sh
 chmod +x bot.sh
 ./bot.sh
 ```
 
-**Jalankan di background dengan screen:**
+**Jalankan di background (tidak mati saat terminal ditutup):**
 ```bash
+# Pakai screen
 screen -S erlandi
-python3 bot.py
+./bot.sh
 # Ctrl+A lalu D untuk detach
 # screen -r erlandi untuk kembali
+
+# Atau pakai nohup
+nohup ./bot.sh &
+```
+
+**Cek status & log:**
+```bash
+./bot.sh status   # cek apakah bot jalan
+./bot.sh log      # lihat log realtime
+./bot.sh restart  # restart bot
+./bot.sh stop     # hentikan bot
 ```
 
 ---
@@ -96,12 +127,19 @@ python3 bot.py
 ### 🖥️ VPS / Linux (CentOS/RHEL)
 
 ```bash
-sudo yum install python3 python3-pip ffmpeg git -y
+# 1. Install dependencies
+sudo yum install python3 python3-pip ffmpeg git screen -y
+
+# 2. Clone repo
 git clone https://github.com/erlandi-main-api/erlandi-server
 cd erlandi-server
-pip3 install -r requirements.txt
-# Edit bot.py lalu jalankan
-python3 bot.py
+
+# 3. Edit konfigurasi
+nano bot.py
+
+# 4. Jalankan
+chmod +x bot.sh
+./bot.sh
 ```
 
 ---
@@ -109,22 +147,22 @@ python3 bot.py
 ### 🍎 macOS
 
 ```bash
-# Install Homebrew jika belum ada
+# 1. Install Homebrew jika belum ada
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# Install dependencies
+# 2. Install dependencies
 brew install python ffmpeg git
 
-# Clone & setup
+# 3. Clone repo
 git clone https://github.com/erlandi-main-api/erlandi-server
 cd erlandi-server
-pip3 install -r requirements.txt
 
-# Edit konfigurasi
+# 4. Edit konfigurasi
 nano bot.py
 
-# Jalankan
-python3 bot.py
+# 5. Jalankan pakai bot.sh
+chmod +x bot.sh
+./bot.sh
 ```
 
 ---
@@ -132,21 +170,25 @@ python3 bot.py
 ### 🪟 Windows
 
 ```bash
-# Install Python dari https://python.org
-# Install ffmpeg dari https://ffmpeg.org/download.html
-# Tambahkan ffmpeg ke PATH
+# 1. Install Python dari https://python.org (centang Add to PATH)
+# 2. Install ffmpeg dari https://ffmpeg.org/download.html, tambahkan ke PATH
+# 3. Install Git dari https://git-scm.com
 
-# Clone repo
+# 4. Clone repo
 git clone https://github.com/erlandi-main-api/erlandi-server
 cd erlandi-server
 
-# Install packages
+# 5. Install packages
 pip install -r requirements.txt
 
-# Edit bot.py dengan Notepad/VSCode
-# Jalankan
+# 6. Edit bot.py dengan Notepad/VSCode
+# Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+
+# 7. Jalankan
 python bot.py
 ```
+
+> Di Windows bot.sh tidak bisa dijalankan langsung. Gunakan `python bot.py` atau WSL (Windows Subsystem for Linux).
 
 ---
 
