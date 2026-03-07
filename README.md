@@ -43,17 +43,19 @@ Bot Telegram multifungsi berbasis **Pyrogram** dengan dukungan multi AI, music d
 
 ## 🚀 Cara Deploy
 
-> **bot.sh** adalah script otomatis yang bisa install dependencies, jalankan bot, auto-restart jika crash, stop, dan lihat log.
+> **bot.sh** adalah script otomatis yang menangani semua kebutuhan menjalankan bot.
 >
-> Perintah bot.sh:
-> ```bash
-> ./bot.sh          # install deps & jalankan bot
-> ./bot.sh stop     # hentikan bot
-> ./bot.sh restart  # restart bot
-> ./bot.sh log      # lihat log realtime
-> ./bot.sh status   # cek status bot
-> ./bot.sh install  # install dependencies saja
-> ```
+> | Perintah | Fungsi |
+> |----------|--------|
+> | `./bot.sh` | Install deps & jalankan bot (default) |
+> | `./bot.sh stop` | Hentikan bot |
+> | `./bot.sh restart` | Restart bot |
+> | `./bot.sh status` | Cek status, PID, CPU, RAM |
+> | `./bot.sh log` | Lihat log realtime (Ctrl+C keluar) |
+> | `./bot.sh update` | Update yt-dlp & pyrogram |
+> | `./bot.sh install` | Install dependencies saja |
+> | `./bot.sh clearlog` | Hapus isi file log |
+> | `./bot.sh help` | Tampilkan bantuan |
 
 ---
 
@@ -71,13 +73,21 @@ cd erlandi-server
 nano bot.py
 # Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# 4. Jalankan pakai bot.sh (auto-install & auto-restart)
+# 4. Beri izin & jalankan (auto install + auto restart)
 chmod +x bot.sh
 ./bot.sh
+```
 
-# Atau jalankan manual
-pip install -r requirements.txt
-python3 bot.py
+**Kelola bot:**
+```bash
+./bot.sh           # jalankan bot (install deps otomatis)
+./bot.sh stop      # hentikan bot
+./bot.sh restart   # restart bot
+./bot.sh status    # cek status, PID, CPU, RAM
+./bot.sh log       # lihat log realtime (Ctrl+C keluar)
+./bot.sh update    # update yt-dlp & pyrogram
+./bot.sh clearlog  # hapus isi log
+./bot.sh help      # tampilkan bantuan
 ```
 
 ---
@@ -97,7 +107,7 @@ cd erlandi-server
 nano bot.py
 # Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# 4. Jalankan pakai bot.sh
+# 4. Beri izin & jalankan (auto install + auto restart)
 chmod +x bot.sh
 ./bot.sh
 ```
@@ -111,15 +121,19 @@ screen -S erlandi
 # screen -r erlandi untuk kembali
 
 # Atau pakai nohup
-nohup ./bot.sh &
+nohup ./bot.sh > /dev/null 2>&1 &
 ```
 
-**Cek status & log:**
+**Kelola bot:**
 ```bash
-./bot.sh status   # cek apakah bot jalan
-./bot.sh log      # lihat log realtime
-./bot.sh restart  # restart bot
-./bot.sh stop     # hentikan bot
+./bot.sh           # jalankan bot (install deps otomatis)
+./bot.sh stop      # hentikan bot
+./bot.sh restart   # restart bot
+./bot.sh status    # cek status, PID, CPU, RAM
+./bot.sh log       # lihat log realtime (Ctrl+C keluar)
+./bot.sh update    # update yt-dlp & pyrogram
+./bot.sh clearlog  # hapus isi log
+./bot.sh help      # tampilkan bantuan
 ```
 
 ---
@@ -136,10 +150,31 @@ cd erlandi-server
 
 # 3. Edit konfigurasi
 nano bot.py
+# Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# 4. Jalankan
+# 4. Beri izin & jalankan (auto install + auto restart)
 chmod +x bot.sh
 ./bot.sh
+```
+
+**Jalankan di background:**
+```bash
+screen -S erlandi
+./bot.sh
+# Ctrl+A lalu D untuk detach
+# screen -r erlandi untuk kembali
+```
+
+**Kelola bot:**
+```bash
+./bot.sh           # jalankan bot (install deps otomatis)
+./bot.sh stop      # hentikan bot
+./bot.sh restart   # restart bot
+./bot.sh status    # cek status, PID, CPU, RAM
+./bot.sh log       # lihat log realtime (Ctrl+C keluar)
+./bot.sh update    # update yt-dlp & pyrogram
+./bot.sh clearlog  # hapus isi log
+./bot.sh help      # tampilkan bantuan
 ```
 
 ---
@@ -159,10 +194,23 @@ cd erlandi-server
 
 # 4. Edit konfigurasi
 nano bot.py
+# Isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS di baris 13-17
 
-# 5. Jalankan pakai bot.sh
+# 5. Beri izin & jalankan (auto install + auto restart)
 chmod +x bot.sh
 ./bot.sh
+```
+
+**Kelola bot:**
+```bash
+./bot.sh           # jalankan bot (install deps otomatis)
+./bot.sh stop      # hentikan bot
+./bot.sh restart   # restart bot
+./bot.sh status    # cek status, PID, CPU, RAM
+./bot.sh log       # lihat log realtime (Ctrl+C keluar)
+./bot.sh update    # update yt-dlp & pyrogram
+./bot.sh clearlog  # hapus isi log
+./bot.sh help      # tampilkan bantuan
 ```
 
 ---
