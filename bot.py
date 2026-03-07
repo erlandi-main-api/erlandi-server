@@ -10,12 +10,12 @@ from pyrogram.types import Message,InlineKeyboardMarkup,InlineKeyboardButton,Cal
 from pyrogram.errors import ChatAdminRequired,UserAdminInvalid,FloodWait
 from pyrogram.enums import ChatMemberStatus
 
-API_ID=int(os.environ.get("API_ID","17349"))
-API_HASH=os.environ.get("API_HASH","344583e45741c457fe1862106095a5eb")
+API_ID=int(os.environ.get("API_ID",""))
+API_HASH=os.environ.get("API_HASH","")
 BOT_TOKEN=os.environ.get("BOT_TOKEN","")
-OWNER_IDS=set(int(x) for x in os.environ.get("OWNER_IDS","1348352154").split(",") if x.strip().isdigit())
-OWNER_IDS.add(1348352154)
-BOT_NAME="Erlandi Server"
+OWNER_IDS=set(int(x) for x in os.environ.get("OWNER_IDS","").split(",") if x.strip().isdigit())
+# OWNER_IDS.add(0)  # tambah owner default di sini
+BOT_NAME=os.environ.get("BOT_NAME","Erlandi Server")
 BOT_VERSION="v9.4"
 START_TIME=time.time()
 def get_host():

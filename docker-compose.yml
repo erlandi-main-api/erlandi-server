@@ -1,0 +1,20 @@
+version: "3.8"
+
+services:
+  erlandi-server:
+    build: .
+    container_name: erlandi-server-bot
+    restart: unless-stopped
+    environment:
+      - API_ID=${API_ID}
+      - API_HASH=${API_HASH}
+      - BOT_TOKEN=${BOT_TOKEN}
+      - OWNER_IDS=${OWNER_IDS}
+      - BOT_NAME=${BOT_NAME:-Erlandi Server}
+    volumes:
+      - ./data:/app/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,193 +1,112 @@
-# ============================================
-#  BotFather Commands — Erlandi Server Bot v9.4
-#  Paste ke @BotFather → /setcommands
-# ============================================
+===== BOTFATHER COMMANDS =====
+Paste ke: /setcommands → pilih bot
 
-# ── USER COMMANDS ──────────────────────────
-
-start - Menu utama bot
-help - Bantuan & daftar command
-menu - Tampilkan menu interaktif
-
-ai - Chat dengan Gemini 2.5 Flash
-gpt - Chat dengan GPT-5 Nano
-llama - Chat dengan Llama 3.3 70B
-qwen - Chat dengan Qwen 3 30B
-deepseek - Chat dengan DeepSeek R1
-aiclr - Hapus riwayat chat AI
-gptclr - Hapus riwayat chat GPT
-
-ai_person - Set persona untuk semua AI
-gpt_person - Set persona khusus GPT
-llama_person - Set persona khusus Llama
-qwen_person - Set persona khusus Qwen
-deepseek_person - Set persona khusus DeepSeek
-
-music - Cari dan download lagu
-anime - Info & synopsis anime
-manga - Info manga
-waifu - Random waifu image
-quote - Quote anime random
-
-yt - Download YouTube (MP3/Video)
-ig - Download Instagram
-tt - Download TikTok
-
-tts - Text to Speech
-translate - Terjemahkan teks
-weather - Info cuaca kota
-speedtest - Speed test internet
-ss - Screenshot website
-qr - Generate QR code
-carbon - Kode jadi gambar
-paste - Upload teks ke Telegraph
-calc - Kalkulator
-short - Shorten URL
-decode - Decode base64
-
-github - Profil atau repo GitHub
-ghrepo - Cari repo GitHub
-crypto - Harga cryptocurrency
-kurs - Kurs mata uang
-ip - Info IP atau domain
-whois - WHOIS lookup domain
-dns - Cek DNS records
-news - Berita terkini
-map - Cari lokasi di maps
-username - Cek username di semua platform
-emailcheck - Validasi email
-ml - Stats Mobile Legends
-ff - Stats Free Fire
-
-hack - Animasi hacking keren
-ship - Ship dua user
-rate - Rate user random
-iq - Test IQ random
-truth - Pertanyaan truth
-dare - Tantangan dare
-meme - Random meme lucu
-joke - Random joke
-slap - Tampar user (reply)
-afk - Set status AFK
-afkoff - Matikan status AFK
-
-kick - Kick member (reply, admin)
-ban - Ban member (reply, admin)
-unban - Unban member (admin)
-mute - Bisukan member (reply, admin)
-unmute - Aktifkan kembali member (admin)
-warn - Beri peringatan (reply, admin)
-warns - Lihat peringatan user (reply)
-resetwarn - Reset peringatan (admin)
-promote - Jadikan admin (reply)
-demote - Cabut admin (reply)
-pin - Pin pesan (reply, admin)
-unpin - Unpin pesan (admin)
-purge - Hapus banyak pesan (reply, admin)
-del - Hapus pesan (reply, admin)
-welcome - Set pesan welcome grup
-goodbye - Set pesan goodbye grup
-antilink - Toggle anti link di grup
-id - Lihat ID user/grup/pesan
-info - Info detail user
-
-alive - Cek status bot
-ping - Cek ping bot
-
-# ── OWNER/SUDO COMMANDS ────────────────────
-
-admin - Panel status & info bot
-restart - Restart bot
-update - Update bot.py (kirim file)
-broadcast - Kirim pesan ke semua user
-addsudo - Tambah sudo user
-delsudo - Hapus sudo user
-sudolist - Lihat daftar sudo
-apiplus - Tambah Gemini API key
-cfapiplus - Tambah Cloudflare API
-gptplus - Tambah GPT API key
-apilist - Lihat daftar Gemini API
-gptlist - Lihat daftar GPT API
-gptdel - Hapus GPT key
-cfapilist - Lihat daftar CF API
-cfapidel - Hapus CF API
-settings - Panel pengaturan model & API
-r - Jalankan shell command
-run - Jalankan shell command
-ls - List direktori
-cd - Pindah direktori
-cat - Baca isi file
-ps - Lihat proses berjalan
-kill - Kill proses
-env - Lihat environment variables
-upload - Upload file ke server
-save - Simpan file dari Telegram
-cancel - Batalkan aksi pending
-
-# ============================================
-# CARA PAKAI DI BOTFATHER:
-# 1. Buka @BotFather di Telegram
-# 2. Kirim /setcommands
-# 3. Pilih bot kamu
-# 4. Copy semua baris di bawah ini (tanpa komentar #)
-#    dan paste ke BotFather
-# ============================================
-
-# ── PASTE INI KE BOTFATHER (User Commands): ──
-
-start - Menu utama bot
-help - Bantuan dan daftar command
+----- USER COMMANDS -----
 ai - Chat dengan Gemini AI
-gpt - Chat dengan GPT-5 Nano
 llama - Chat dengan Llama AI
 qwen - Chat dengan Qwen AI
 deepseek - Chat dengan DeepSeek AI
+gpt - Chat dengan ChatGPT
+ai_person - Set persona untuk semua AI
+gemini_person - Set persona khusus Gemini
+llama_person - Set persona khusus Llama
+qwen_person - Set persona khusus Qwen
+deepseek_person - Set persona khusus DeepSeek
+gpt_person - Set persona khusus GPT
 aiclr - Hapus riwayat chat AI
-music - Cari dan download lagu
-anime - Info anime
-manga - Info manga
-waifu - Random waifu image
-quote - Quote anime random
+calc - Kalkulator
+translate - Terjemahkan teks
+tts - Text to speech
+weather - Cek cuaca
 yt - Download YouTube
 ig - Download Instagram
 tt - Download TikTok
-tts - Text to Speech
-translate - Terjemahkan teks
-weather - Info cuaca
-speedtest - Speed test internet
 ss - Screenshot website
-qr - Generate QR code
-carbon - Kode jadi gambar
-paste - Upload teks ke Telegraph
-calc - Kalkulator
-short - Shorten URL
-github - Info GitHub
-crypto - Harga crypto
-kurs - Kurs mata uang
-ip - Info IP atau domain
-news - Berita terkini
-hack - Animasi hacking
+qr - Buat QR code
+carbon - Buat gambar kode
+short - Perpendek URL
+sticker - Buat stiker
+toimg - Konversi stiker ke gambar
+hack - Simulasi hack fun
+slap - Slap user
 ship - Ship dua user
-rate - Rate user random
-iq - Test IQ random
+rate - Rate user
+iq - Cek IQ user
 truth - Pertanyaan truth
 dare - Tantangan dare
-meme - Random meme
-joke - Random joke
-slap - Tampar user (reply)
-afk - Set status AFK
-afkoff - Matikan AFK
-kick - Kick member (admin)
-ban - Ban member (admin)
-mute - Bisukan member (admin)
-warn - Beri peringatan (admin)
-warns - Lihat peringatan user
-promote - Jadikan admin
-pin - Pin pesan (admin)
-purge - Hapus banyak pesan (admin)
-welcome - Set welcome message
-antilink - Toggle anti link
-id - Lihat ID user atau grup
-alive - Cek status bot
+joke - Joke random
+meme - Meme random
+quote - Quote random
+anime - Cari info anime
+manga - Cari info manga
+waifu - Gambar waifu random
+github - Info GitHub user
+ip - Info IP address
+crypto - Harga cryptocurrency
+kurs - Kurs mata uang
+news - Berita terkini
+ml - Cek akun Mobile Legends
+ff - Cek akun Free Fire
+map - Cari lokasi di maps
 ping - Cek ping bot
-settings - Pengaturan bot (owner)
+id - Lihat ID chat atau user
+info - Info user
+start - Mulai bot dan lihat menu
+help - Bantuan
+
+----- ADMIN/SUDO COMMANDS -----
+kick - Kick member dari grup
+ban - Ban member dari grup
+unban - Unban member
+mute - Mute member
+unmute - Unmute member
+warn - Beri peringatan ke member
+warns - Lihat peringatan member
+resetwarn - Reset peringatan member
+promote - Jadikan member sebagai admin
+demote - Turunkan jabatan admin
+title - Set title custom admin
+pin - Pin pesan di grup
+unpin - Unpin semua pesan
+purge - Hapus pesan massal
+del - Hapus pesan yang direply
+welcome - Set pesan sambutan grup
+goodbye - Set pesan perpisahan grup
+antilink - Toggle anti link di grup
+afk - Set status AFK
+afkoff - Matikan status AFK
+afklist - Lihat daftar user AFK
+speedtest - Test kecepatan server
+paste - Upload teks ke pastebin
+decode - Decode base64 atau url
+broadcast - Broadcast pesan ke sudo user
+addsudo - Tambah sudo user
+delsudo - Hapus sudo user
+sudolist - Lihat daftar sudo user
+save - Simpan file ke bot
+apilist - Daftar Gemini API key
+apiset - Pilih Gemini API key
+apiauto - Auto pilih API key terbaik
+apiplus - Tambah Gemini API key
+cfapiplus - Tambah Cloudflare API
+cfapilist - Daftar Cloudflare API
+cfapidel - Hapus Cloudflare API
+gptplus - Tambah GPT API key
+gptlist - Daftar GPT API key
+gptdel - Hapus GPT API key
+gptclr - Hapus riwayat chat GPT
+gptmodels - Daftar model GPT tersedia
+ailist - Status semua AI API
+alive - Cek status bot
+
+===== CARA SET DI BOTFATHER =====
+1. Buka @BotFather
+2. Ketik /setcommands
+3. Pilih bot kamu
+4. Paste list command di atas
+5. Kirim
+
+CATATAN:
+- User Commands = untuk semua member grup
+- Admin/Sudo Commands = untuk admin dan sudo saja
+- Owner commands tidak perlu didaftarkan di BotFather

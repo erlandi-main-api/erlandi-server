@@ -1,124 +1,306 @@
-# 🤖 Erlandi Server Bot — v9.4
+# 🤖 Erlandi Server Bot
 
-Bot Telegram multifungsi berbasis Pyrogram dengan dukungan multi AI, manajemen grup, tools, wibu, dan music downloader.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python">
+  <img src="https://img.shields.io/badge/Pyrogram-2.0-green?style=flat-square">
+  <img src="https://img.shields.io/badge/Version-v9.4-orange?style=flat-square">
+  <img src="https://img.shields.io/badge/License-MIT-red?style=flat-square">
+</p>
+
+Bot Telegram multifungsi berbasis **Pyrogram** dengan dukungan multi AI, music downloader, group management, wibu zone, dan banyak tools.
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Fitur
 
 - 🤖 **Multi AI** — Gemini, GPT-5 Nano, Llama, Qwen, DeepSeek dengan auto-rotate API key
-- 🌸 **Wibu Zone** — Anime, manga, waifu, quote anime
-- 🎵 **Music Downloader** — Search & download MP3/MP4 via yt-dlp
+- 🌸 **Wibu Zone** — Anime info, manga, waifu, quote anime
+- 🎵 **Music Downloader** — Search & download MP3/MP4
 - 📥 **Media Downloader** — YouTube, Instagram, TikTok
-- 🛠 **Tools** — TTS, translate, weather, speedtest, QR, screenshot, dan lainnya
-- 👥 **Group Admin** — Kick, ban, mute, warn, antilink, welcome, dan lainnya
-- ⚙️ **Settings Panel** — Kelola API keys Gemini/CF/GPT & ganti model langsung dari Telegram
+- 🛠 **Tools** — TTS, translate, weather, speedtest, QR, screenshot, dll
+- 👥 **Group Admin** — Kick, ban, mute, warn, antilink, welcome, dll
+- ⚙️ **Settings Panel** — Kelola API keys & model AI langsung dari Telegram
 
 ---
 
 ## 📋 Persyaratan
 
 - Python 3.10+
-- Termux / Linux / VPS
-- Package: `pyrogram`, `tgcrypto`, `yt-dlp`, `aiohttp`
-- `ffmpeg` untuk konversi audio TTS & music
+- `API_ID` dan `API_HASH` dari https://my.telegram.org
+- `BOT_TOKEN` dari @BotFather
+- Telegram ID kamu dari @userinfobot
 
 ---
 
-## 🚀 Instalasi
+## 🚀 Cara Deploy
 
-### 1. Siapkan folder
-
-```bash
-mkdir -p ~/s/sh1
-cp bot.py ~/s/sh1/
-cd ~/s/sh1
-```
-
-### 2. Install dependencies
+### 📱 Termux (Android)
 
 ```bash
-pip install pyrogram tgcrypto yt-dlp aiohttp requests --break-system-packages
-```
-
-Di Termux:
-```bash
-pkg install ffmpeg python
+# Install dependencies
+pkg update && pkg install python ffmpeg git -y
 pip install pyrogram tgcrypto yt-dlp aiohttp requests
-```
 
-### 3. Set environment variables
+# Clone repo
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
 
-```bash
-export API_ID=your_api_id
-export API_HASH=your_api_hash
-export BOT_TOKEN=your_bot_token
-export OWNER_ID=your_telegram_id
-```
+# Edit konfigurasi
+nano bot.py
+# Edit baris 13-17, isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
 
-Atau edit langsung di `bot.py` baris 13–17.
-
-### 4. Jalankan
-
-```bash
+# Jalankan
 python3 bot.py
 ```
 
-Atau pakai `bot.sh` untuk auto-restart:
+---
+
+### 🖥️ VPS / Linux (Ubuntu/Debian)
 
 ```bash
+# Update sistem
+sudo apt update && sudo apt upgrade -y
+
+# Install dependencies
+sudo apt install python3 python3-pip ffmpeg git -y
+
+# Clone repo
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
+
+# Install Python packages
+pip3 install -r requirements.txt
+
+# Edit konfigurasi
+nano bot.py
+# Edit baris 13-17, isi API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+
+# Jalankan langsung
+python3 bot.py
+
+# Atau pakai bot.sh untuk auto-restart
 chmod +x bot.sh
 ./bot.sh
 ```
 
+**Jalankan di background dengan screen:**
+```bash
+screen -S erlandi
+python3 bot.py
+# Ctrl+A lalu D untuk detach
+# screen -r erlandi untuk kembali
+```
+
 ---
 
-## ⚙️ Konfigurasi API
+### 🖥️ VPS / Linux (CentOS/RHEL)
 
-Semua API key dikelola lewat panel `/settings` di Telegram (owner only):
+```bash
+sudo yum install python3 python3-pip ffmpeg git -y
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
+pip3 install -r requirements.txt
+# Edit bot.py lalu jalankan
+python3 bot.py
+```
 
-- **Gemini API** — Tambah, hapus, cek, ganti key aktif
-- **Cloudflare AI** — Tambah account ID + token, kelola akun
-- **GPT API** — Tambah, hapus, cek, ganti key aktif
-- **Ganti Model** — Pilih versi model untuk setiap AI
+---
 
-File konfigurasi (dibuat otomatis):
+### 🍎 macOS
 
-| File | Isi |
-|------|-----|
-| `gemini_apis.json` | Daftar Gemini API keys |
-| `cf_apis.json` | Daftar Cloudflare API |
-| `gpt_apis.json` | Daftar GPT API keys |
-| `config.json` | Model aktif & pengaturan |
-| `sudo.json` | Daftar sudo users |
+```bash
+# Install Homebrew jika belum ada
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Install dependencies
+brew install python ffmpeg git
+
+# Clone & setup
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
+pip3 install -r requirements.txt
+
+# Edit konfigurasi
+nano bot.py
+
+# Jalankan
+python3 bot.py
+```
+
+---
+
+### 🪟 Windows
+
+```bash
+# Install Python dari https://python.org
+# Install ffmpeg dari https://ffmpeg.org/download.html
+# Tambahkan ffmpeg ke PATH
+
+# Clone repo
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
+
+# Install packages
+pip install -r requirements.txt
+
+# Edit bot.py dengan Notepad/VSCode
+# Jalankan
+python bot.py
+```
+
+---
+
+### 🐳 Docker
+
+```bash
+# Clone repo
+git clone https://github.com/erlandi-main-api/erlandi-server
+cd erlandi-server
+
+# Buat file .env
+cp .env.example .env
+nano .env  # isi semua nilai
+
+# Build & run
+docker-compose up -d
+
+# Lihat log
+docker-compose logs -f
+
+# Stop
+docker-compose down
+```
+
+Atau tanpa docker-compose:
+```bash
+docker build -t erlandi-server .
+docker run -d \
+  -e API_ID=your_api_id \
+  -e API_HASH=your_api_hash \
+  -e BOT_TOKEN=your_bot_token \
+  -e OWNER_IDS=your_telegram_id \
+  --name erlandi-bot \
+  --restart unless-stopped \
+  erlandi-server
+```
+
+---
+
+### ☁️ Heroku
+
+[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/erlandi-main-api/erlandi-server)
+
+Atau manual:
+```bash
+# Install Heroku CLI
+# Login
+heroku login
+
+# Buat app
+heroku create nama-app-kamu
+
+# Set environment variables
+heroku config:set API_ID=your_api_id
+heroku config:set API_HASH=your_api_hash
+heroku config:set BOT_TOKEN=your_bot_token
+heroku config:set OWNER_IDS=your_telegram_id
+
+# Deploy
+git push heroku master
+
+# Aktifkan worker dyno
+heroku ps:scale worker=1
+
+# Lihat log
+heroku logs --tail
+```
+
+---
+
+### ☁️ Railway
+
+1. Fork repo ini
+2. Buka https://railway.app → New Project → Deploy from GitHub
+3. Pilih repo ini
+4. Tambah environment variables:
+   - `API_ID`
+   - `API_HASH`
+   - `BOT_TOKEN`
+   - `OWNER_IDS`
+5. Deploy otomatis
+
+---
+
+### ☁️ Render
+
+1. Fork repo ini
+2. Buka https://render.com → New → Background Worker
+3. Connect repo ini
+4. Set environment variables
+5. Build Command: `pip install -r requirements.txt`
+6. Start Command: `python3 bot.py`
+7. Deploy
+
+---
+
+### ☁️ Koyeb
+
+1. Fork repo ini
+2. Buka https://koyeb.com → Create App → GitHub
+3. Pilih repo, set environment variables
+4. Run command: `python3 bot.py`
+5. Deploy
+
+---
+
+## ⚙️ Konfigurasi
+
+Edit `bot.py` baris 13–17:
+
+```python
+API_ID=int(os.environ.get("API_ID",""))        # dari https://my.telegram.org
+API_HASH=os.environ.get("API_HASH","")          # dari https://my.telegram.org
+BOT_TOKEN=os.environ.get("BOT_TOKEN","")        # dari @BotFather
+OWNER_IDS=set(int(x) for x in os.environ.get("OWNER_IDS","").split(",") if x.strip().isdigit())
+```
+
+| Variable | Keterangan | Cara Dapat |
+|----------|-----------|------------|
+| `API_ID` | Telegram App ID | https://my.telegram.org → API Development Tools |
+| `API_HASH` | Telegram App Hash | https://my.telegram.org → API Development Tools |
+| `BOT_TOKEN` | Token bot Telegram | @BotFather → /newbot |
+| `OWNER_IDS` | Telegram ID owner | @userinfobot → /start |
+
+---
+
+## 🔑 Kelola API AI (via Telegram)
+
+Setelah bot jalan, buka Telegram dan kirim `/settings`:
+
+- **Gemini API** — Tambah key dari https://aistudio.google.com
+- **Cloudflare AI** — Tambah Account ID + Token dari https://dash.cloudflare.com
+- **GPT API** — Tambah key dari https://platform.openai.com
+- **Ganti Model** — Pilih versi model tiap AI
 
 ---
 
 ## 📱 Daftar Command
 
 ### 🤖 AI
-
 | Command | Deskripsi |
 |---------|-----------|
-| `/ai <tanya>` | Chat dengan Gemini 2.5 Flash |
-| `/gpt <tanya>` | Chat dengan GPT-5 Nano |
-| `/llama <tanya>` | Chat dengan Llama 3.3 70B |
-| `/qwen <tanya>` | Chat dengan Qwen 3 30B |
-| `/deepseek <tanya>` | Chat dengan DeepSeek R1 |
-| `/aiclr` | Hapus riwayat chat Gemini |
-| `/gptclr` | Hapus riwayat chat GPT |
-| `/ai_person <persona>` | Set persona untuk semua AI |
-| `/gpt_person <persona>` | Set persona khusus GPT |
-| `/llama_person <persona>` | Set persona khusus Llama |
-| `/qwen_person <persona>` | Set persona khusus Qwen |
-| `/deepseek_person <persona>` | Set persona khusus DeepSeek |
+| `/ai <tanya>` | Chat Gemini 2.5 Flash |
+| `/gpt <tanya>` | Chat GPT-5 Nano |
+| `/llama <tanya>` | Chat Llama 3.3 70B |
+| `/qwen <tanya>` | Chat Qwen 3 30B |
+| `/deepseek <tanya>` | Chat DeepSeek R1 |
+| `/aiclr` | Hapus riwayat Gemini |
+| `/gptclr` | Hapus riwayat GPT |
+| `/ai_person <persona>` | Set persona AI |
 
-> Tambah `s` setelah command untuk jawaban suara: `/ai s jelaskan fotosintesis`
-> Reply foto + `/gpt jelaskan ini` untuk analisis gambar
-> Reply file kode + `/gpt review ini` untuk review kode
+> Tambah `s` untuk jawaban suara: `/ai s jelaskan ini`
 
 ### 🌸 Wibu
-
 | Command | Deskripsi |
 |---------|-----------|
 | `/anime <judul>` | Info & synopsis anime |
@@ -126,151 +308,100 @@ File konfigurasi (dibuat otomatis):
 | `/waifu [kategori]` | Random waifu image |
 | `/quote` | Quote anime random |
 
-Kategori waifu: `waifu`, `maid`, `shinobu`, `megumin`, `uniform`, `oppai`
-
 ### 🎵 Music
-
 | Command | Deskripsi |
 |---------|-----------|
-| `/music <judul>` | Cari lagu & pilih download |
-| `/lagu <judul>` | Alias music |
-
-Hasil pencarian muncul sebagai tombol pilihan. Klik untuk download **MP3** atau **MP4**.
+| `/music <judul>` | Cari & download lagu |
 
 ### 📥 Download
-
 | Command | Deskripsi |
 |---------|-----------|
-| `/yt <url>` | Download YouTube (MP3/360p/720p/1080p) |
-| `/ig <url>` | Download Instagram |
-| `/tt <url>` | Download TikTok |
+| `/yt <url>` | YouTube MP3/Video |
+| `/ig <url>` | Instagram |
+| `/tt <url>` | TikTok |
 
 ### 🛠 Tools
-
 | Command | Deskripsi |
 |---------|-----------|
 | `/tts <teks>` | Text to Speech |
-| `/translate <lang> <teks>` | Terjemahkan teks |
+| `/translate <lang> <teks>` | Terjemah |
 | `/weather <kota>` | Info cuaca |
-| `/speedtest` | Speed test internet |
+| `/speedtest` | Speed test |
 | `/ss <url>` | Screenshot website |
-| `/qr <teks>` | Generate QR code |
-| `/carbon <kode>` | Kode jadi gambar |
-| `/paste <teks>` | Upload teks ke Telegraph |
-| `/calc <ekspresi>` | Kalkulator |
+| `/qr <teks>` | Generate QR |
+| `/calc <expr>` | Kalkulator |
 | `/short <url>` | Shorten URL |
-| `/decode <teks>` | Decode base64 |
-| `/sticker` | Foto jadi stiker (reply) |
-| `/toimg` | Stiker jadi foto (reply) |
+| `/carbon <kode>` | Kode jadi gambar |
+| `/paste <teks>` | Upload ke Telegraph |
 
-### 🔍 Search & Info
-
+### 🔍 Search
 | Command | Deskripsi |
 |---------|-----------|
 | `/github <user>` | Profil GitHub |
-| `/github <user/repo>` | Info repo GitHub |
-| `/ghrepo <keyword>` | Cari repo GitHub |
-| `/crypto <coin>` | Harga cryptocurrency |
+| `/crypto <coin>` | Harga crypto |
 | `/kurs <from> <to>` | Kurs mata uang |
-| `/ip <IP/domain>` | Info IP atau domain |
+| `/ip <domain>` | Info IP |
 | `/whois <domain>` | WHOIS lookup |
-| `/dns <domain>` | Cek DNS records |
 | `/news [topik]` | Berita terkini |
-| `/map <lokasi>` | Cari lokasi di maps |
-| `/username <nama>` | Cek username di semua platform |
-| `/emailcheck <email>` | Validasi email |
-| `/ml <id> <zone>` | Stats Mobile Legends |
+| `/ml <id> <zone>` | Stats MLBB |
 | `/ff <uid>` | Stats Free Fire |
 
 ### 🎭 Fun
-
 | Command | Deskripsi |
 |---------|-----------|
 | `/hack <target>` | Animasi hacking |
-| `/ship @user1 @user2` | Ship compatibility dua user |
-| `/rate` | Rate user random |
-| `/iq` | Test IQ random |
-| `/truth` | Pertanyaan truth |
-| `/dare` | Tantangan dare |
+| `/ship @u1 @u2` | Ship dua user |
+| `/rate` | Rate random |
+| `/iq` | IQ random |
+| `/truth` | Truth question |
+| `/dare` | Dare challenge |
 | `/meme` | Random meme |
 | `/joke` | Random joke |
-| `/slap` | Tampar user (reply) |
-| `/afk [alasan]` | Set status AFK |
-| `/afkoff` | Matikan status AFK |
+| `/slap` | Tampar (reply) |
+| `/afk [alasan]` | Set AFK |
 
 ### 👥 Group Admin
-
 | Command | Deskripsi |
 |---------|-----------|
-| `/kick` | Kick member (reply, butuh admin) |
-| `/ban` | Ban member (reply, butuh admin) |
-| `/unban` | Unban member |
-| `/mute` | Bisukan member (reply, butuh admin) |
-| `/unmute` | Aktifkan kembali member |
-| `/warn` | Beri peringatan (reply, butuh admin) |
-| `/warns` | Lihat peringatan user |
-| `/resetwarn` | Reset peringatan |
-| `/promote` | Jadikan admin (reply) |
-| `/demote` | Cabut admin (reply) |
-| `/pin` | Pin pesan (reply, butuh admin) |
-| `/unpin` | Unpin pesan |
-| `/purge` | Hapus banyak pesan (reply) |
-| `/del` | Hapus 1 pesan (reply) |
-| `/welcome <pesan>` | Set pesan welcome |
-| `/goodbye <pesan>` | Set pesan goodbye |
-| `/antilink on/off` | Toggle anti link |
-| `/id` | Lihat ID user/grup/pesan |
-| `/info` | Info detail user (reply) |
+| `/kick` | Kick member |
+| `/ban` `/unban` | Ban/unban |
+| `/mute` `/unmute` | Bisukan |
+| `/warn` | Beri peringatan |
+| `/promote` `/demote` | Atur admin |
+| `/pin` `/unpin` | Pin pesan |
+| `/purge` | Hapus banyak pesan |
+| `/welcome <pesan>` | Set welcome |
+| `/antilink on/off` | Anti link |
 
-### 👑 Owner & Sudo
-
+### 👑 Owner
 | Command | Deskripsi |
 |---------|-----------|
-| `/admin` | Panel status & info bot |
+| `/settings` | Panel API & model AI |
 | `/restart` | Restart bot |
-| `/update` | Update bot.py (kirim file .py) |
-| `/broadcast <pesan>` | Kirim pesan ke semua user |
-| `/addsudo <id>` | Tambah sudo user |
-| `/delsudo <id>` | Hapus sudo user |
-| `/sudolist` | Lihat daftar sudo |
-| `/settings` | Panel kelola API & model AI |
-| `/cancel` | Batalkan aksi pending |
-| `/r <cmd>` | Jalankan shell command |
-| `/ls [path]` | List isi direktori |
-| `/cat <file>` | Baca isi file |
-| `/ps` | Lihat proses berjalan |
-| `/kill <pid>` | Kill proses |
-| `/env` | Lihat environment variables |
-| `/upload` | Upload file ke server |
-| `/alive` | Cek status & uptime bot |
-| `/ping` | Cek ping bot |
+| `/update` | Update bot.py |
+| `/broadcast <pesan>` | Kirim ke semua |
+| `/addsudo <id>` | Tambah sudo |
+| `/run <cmd>` | Shell command |
 
 ---
 
 ## 🔧 Struktur File
 
 ```
-~/s/sh1/
-├── bot.py              # File utama bot
-├── bot.sh              # Script runner & installer
-├── gemini_apis.json    # Gemini API keys (auto)
-├── cf_apis.json        # Cloudflare API (auto)
-├── gpt_apis.json       # GPT API keys (auto)
-├── config.json         # Konfigurasi model (auto)
-├── sudo.json           # Sudo users (auto)
-└── bot.log             # Log file (auto)
+erlandi-server/
+├── bot.py                  # File utama bot
+├── bot.sh                  # Runner script (Linux/Termux)
+├── requirements.txt        # Python dependencies
+├── Dockerfile              # Docker image
+├── docker-compose.yml      # Docker Compose
+├── Procfile                # Heroku worker
+├── runtime.txt             # Python version (Heroku)
+├── app.json                # Heroku app config
+├── .env.example            # Contoh environment variables
+├── .gitignore              # Git ignore
+├── botfather_commands.txt  # List command untuk BotFather
+└── README.md               # Dokumentasi ini
 ```
-
----
-
-## 📝 Catatan Penting
-
-- Bot merespons command dengan prefix `/`
-- Di grup, semua member bisa pakai command user
-- Owner ID wajib diset via environment variable `OWNER_ID`
-- **Auto-rotate API**: jika satu key limit/error, otomatis pindah ke key berikutnya
-- Semua file JSON dibuat otomatis saat pertama kali dijalankan
-- Jangan upload file `*.json` ke GitHub karena berisi API key
 
 ---
 
@@ -278,11 +409,15 @@ Hasil pencarian muncul sebagai tombol pilihan. Klik untuk download **MP3** atau 
 
 **Bot tidak merespons:**
 ```bash
-tail -f ~/s/sh1/bot.log
+# Cek log
+tail -f bot.log
+
+# Pastikan BOT_TOKEN benar
+# Pastikan bot sudah di-start di Telegram
 ```
 
 **AI error / semua key limit:**
-- Buka `/settings` di Telegram → Cek Semua API
+- Kirim `/settings` → Cek Semua API
 - Tambah key baru lewat panel Settings
 
 **Download gagal:**
@@ -290,15 +425,15 @@ tail -f ~/s/sh1/bot.log
 pip install -U yt-dlp
 ```
 
-**Restart bot:**
-```bash
-# Via Telegram
-/restart
-
-# Via terminal
-./bot.sh restart
-```
+**FloodWait error:**
+- Bot otomatis menunggu, tidak perlu restart
 
 ---
 
-*Erlandi Server Bot v9.4 — Built with Pyrogram*
+## 📄 Lisensi
+
+MIT License — bebas digunakan dan dimodifikasi.
+
+---
+
+*Erlandi Server Bot v9.4 — Built with Pyrogram & ❤️*
