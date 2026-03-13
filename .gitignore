@@ -1,4 +1,7 @@
 *.json
+!railway.json
+!package.json
+!package-lock.json
 *.log
 __pycache__/
 *.session

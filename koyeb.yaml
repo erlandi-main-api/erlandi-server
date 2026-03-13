@@ -1,0 +1,18 @@
+app:
+  name: erlandi-bot
+  type: worker
+  instance_type: nano
+  regions:
+    - sin
+  env:
+    - name: API_ID
+    - name: API_HASH
+    - name: BOT_TOKEN
+    - name: OWNER_ID
+  build:
+    buildpack: python
+    run: python3 bot.py
+  health_check:
+    grace_period: 30
+    interval: 60
+    restart_limit: 10

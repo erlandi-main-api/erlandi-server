@@ -405,6 +405,150 @@ pip install -r requirements.txt
 python bot.py
 ```
 
+### Method 6: Railway.app
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/erlandi-main-api/erlandi-server)
+
+**Manual Railway Setup:**
+```bash
+# Install Railway CLI
+npm i -g @railway/cli
+
+# Login
+railway login
+
+# Initialize project
+railway init
+
+# Add variables
+railway variables set API_ID=your_api_id
+railway variables set API_HASH=your_api_hash
+railway variables set BOT_TOKEN=your_bot_token
+railway variables set OWNER_ID=your_telegram_id
+
+# Deploy
+railway up
+
+# View logs
+railway logs
+```
+
+**Features:**
+- ✅ Free tier: 500 hours/month
+- ✅ Auto-deploy from GitHub
+- ✅ Built-in monitoring
+- ✅ Easy environment variables
+
+### Method 7: Render.com
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/erlandi-main-api/erlandi-server)
+
+**Manual Render Setup:**
+```bash
+# 1. Go to https://render.com
+# 2. Click "New +" → "Web Service"
+# 3. Connect GitHub repository
+# 4. Configure:
+#    - Name: erlandi-bot
+#    - Environment: Python 3
+#    - Build Command: pip install -r requirements.txt
+#    - Start Command: python3 bot.py
+# 5. Add environment variables:
+#    - API_ID
+#    - API_HASH
+#    - BOT_TOKEN
+#    - OWNER_ID
+# 6. Click "Create Web Service"
+```
+
+**Features:**
+- ✅ Free tier available
+- ✅ Auto-deploy on git push
+- ✅ Free SSL certificates
+- ✅ DDoS protection
+
+### Method 8: Fly.io
+
+```bash
+# Install Fly CLI
+curl -L https://fly.io/install.sh | sh
+
+# Login
+fly auth login
+
+# Launch app
+fly launch
+
+# Set secrets
+fly secrets set API_ID=your_api_id
+fly secrets set API_HASH=your_api_hash
+fly secrets set BOT_TOKEN=your_bot_token
+fly secrets set OWNER_ID=your_telegram_id
+
+# Deploy
+fly deploy
+
+# Check status
+fly status
+
+# View logs
+fly logs
+```
+
+**Features:**
+- ✅ Global edge network
+- ✅ Free tier: 3 shared-cpu VMs
+- ✅ Fast deployment
+- ✅ Auto-scaling
+
+### Method 9: Koyeb
+
+```bash
+# 1. Go to https://app.koyeb.com
+# 2. Click "Create App"
+# 3. Select "GitHub" as source
+# 4. Choose repository: erlandi-server
+# 5. Configure:
+#    - Type: Worker
+#    - Instance: Nano (free)
+#    - Region: Singapore (or nearest)
+# 6. Add environment variables:
+#    - API_ID
+#    - API_HASH
+#    - BOT_TOKEN
+#    - OWNER_ID
+# 7. Click "Deploy"
+```
+
+**Features:**
+- ✅ Free tier: 1 nano instance
+- ✅ Global deployment
+- ✅ Auto-restart on failure
+- ✅ Built-in monitoring
+
+### Method 10: Replit
+
+```bash
+# 1. Go to https://replit.com
+# 2. Click "Create Repl"
+# 3. Select "Import from GitHub"
+# 4. Enter: https://github.com/erlandi-main-api/erlandi-server
+# 5. Click "Import from GitHub"
+# 6. Add secrets (lock icon):
+#    - API_ID = your_api_id
+#    - API_HASH = your_api_hash
+#    - BOT_TOKEN = your_bot_token
+#    - OWNER_ID = your_telegram_id
+# 7. Click "Run" button
+```
+
+**Features:**
+- ✅ Free tier available
+- ✅ Browser-based IDE
+- ✅ Instant deployment
+- ✅ Great for beginners
+- ✅ Always-on with Replit Hacker plan
+
 ## ⚙️ Configuration
 
 ### Environment Variables
