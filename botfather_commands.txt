@@ -2,102 +2,163 @@
 Paste ke: /setcommands → pilih bot
 
 ----- USER COMMANDS -----
-ai - Chat dengan Gemini AI
+start - Mulai bot dan lihat menu
+help - Bantuan dan daftar perintah
+ai - Chat dengan Gemini 2.5 Flash
+ai2 - Chat dengan Gemini Flash (ringan)
+gpt - Chat dengan GPT
+claude - Chat dengan Claude AI
+claudex - Chat dengan Claude-X (custom endpoint)
+gptx - Chat dengan GPT-X (custom endpoint)
 llama - Chat dengan Llama AI
 qwen - Chat dengan Qwen AI
 deepseek - Chat dengan DeepSeek AI
-gpt - Chat dengan ChatGPT
 ai_person - Set persona untuk semua AI
-gemini_person - Set persona khusus Gemini
-llama_person - Set persona khusus Llama
-qwen_person - Set persona khusus Qwen
-deepseek_person - Set persona khusus DeepSeek
-gpt_person - Set persona khusus GPT
 aiclr - Hapus riwayat chat AI
-calc - Kalkulator
+imagine - Generate gambar dengan Gemini
+banana - Generate gambar dengan Banana AI
+stability - Generate gambar dengan Stability AI SDXL
+genhd - Generate gambar HD
+genvid - Generate video dengan AI
+carbon - Buat gambar kode (Carbon style)
+yt - Download YouTube video/audio
+ig - Download Instagram post/reel
+tt - Download TikTok tanpa watermark
+music - Cari dan download musik
+anime - Cari info anime
+manga - Cari info manga
+char - Cari info karakter anime
+jadwal - Jadwal tayang anime hari ini
+season - Anime ongoing musim ini
+topanime - Ranking anime terbaik
+aniquote - Quote anime random
+waifu - Gambar waifu random
+neko - Gambar neko random
+2fa - Kelola akun 2FA/TOTP
 translate - Terjemahkan teks
 tts - Text to speech
-weather - Cek cuaca
-yt - Download YouTube
-ig - Download Instagram
-tt - Download TikTok
+weather - Cek cuaca kota
 ss - Screenshot website
 qr - Buat QR code
-carbon - Buat gambar kode
 short - Perpendek URL
-sticker - Buat stiker
-toimg - Konversi stiker ke gambar
-hack - Simulasi hack fun
+bypass - Buka URL yang diperpendek
+tempmail - Buat email sementara
+calc - Kalkulator
+crypto - Harga cryptocurrency
+kurs - Kurs mata uang
+convert - Konversi mata uang
+github - Info profil/repo GitHub
+ghrepo - Cari repo GitHub
+ip - Info IP address
+whois - WHOIS domain
+dns - DNS lookup
+emailcheck - Validasi email
+username - OSINT username
+news - Berita terkini
+wiki - Cari di Wikipedia
+map - Cari lokasi di maps
+netping - Ping host/IP
+paste - Upload teks ke pastebin
+decode - Decode base64
+sticker - Buat stiker dari gambar
+hack - Simulasi hack (fun)
 slap - Slap user
 ship - Ship dua user
-rate - Rate user
+rate - Rate sesuatu
 iq - Cek IQ user
 truth - Pertanyaan truth
 dare - Tantangan dare
+dadu - Lempar dadu
 joke - Joke random
 meme - Meme random
 quote - Quote random
-anime - Cari info anime
-manga - Cari info manga
-waifu - Gambar waifu random
-github - Info GitHub user
-ip - Info IP address
-crypto - Harga cryptocurrency
-kurs - Kurs mata uang
-news - Berita terkini
-ml - Cek akun Mobile Legends
-ff - Cek akun Free Fire
-map - Cari lokasi di maps
+sambungkata - Game sambung kata
+afk - Set status AFK
 ping - Cek ping bot
 id - Lihat ID chat atau user
-info - Info user
-start - Mulai bot dan lihat menu
-help - Bantuan
+info - Info lengkap user
+alive - Cek status bot
+ailist - Status semua AI model
 
------ ADMIN/SUDO COMMANDS -----
+----- ADMIN COMMANDS -----
 kick - Kick member dari grup
 ban - Ban member dari grup
 unban - Unban member
 mute - Mute member
 unmute - Unmute member
+tmute - Mute sementara dengan durasi
+tban - Ban sementara dengan durasi
 warn - Beri peringatan ke member
 warns - Lihat peringatan member
 resetwarn - Reset peringatan member
-promote - Jadikan member sebagai admin
+setwarnlimit - Set batas peringatan
+warnmode - Set aksi saat warn limit (kick/ban/mute)
+promote - Jadikan member admin
 demote - Turunkan jabatan admin
 title - Set title custom admin
 pin - Pin pesan di grup
 unpin - Unpin semua pesan
 purge - Hapus pesan massal
 del - Hapus pesan yang direply
+slowmode - Set slow mode grup
+setflood - Set batas flood
 welcome - Set pesan sambutan grup
 goodbye - Set pesan perpisahan grup
 antilink - Toggle anti link di grup
-afk - Set status AFK
+addblacklist - Tambah kata blacklist
+blacklist - Lihat daftar blacklist
+unblacklist - Hapus kata blacklist
+blacklistmode - Set aksi blacklist
+lock - Kunci jenis konten di grup
+unlock - Buka kunci konten
+locks - Lihat status kunci grup
+rules - Tampilkan aturan grup
+setrules - Set aturan grup
+save - Simpan catatan
+get - Ambil catatan tersimpan
+notes - Lihat semua catatan
+filter - Tambah auto-filter
+filters - Lihat semua filter
 afkoff - Matikan status AFK
-afklist - Lihat daftar user AFK
-speedtest - Test kecepatan server
-paste - Upload teks ke pastebin
-decode - Decode base64 atau url
-broadcast - Broadcast pesan ke sudo user
-addsudo - Tambah sudo user
-delsudo - Hapus sudo user
-sudolist - Lihat daftar sudo user
-save - Simpan file ke bot
+
+----- SUDO/OWNER COMMANDS -----
+clauderun - Jalankan dan jelaskan kode (Claude)
+claudefix - Perbaiki bug kode (Claude)
+claudegen - Generate kode dari deskripsi
+clauderefactor - Refactor kode
+claudeexplain - Jelaskan kode secara detail
+claudeconvert - Konversi kode antar bahasa
+claudetest - Generate unit test
+claudedoc - Generate dokumentasi kode
+claudeoptimize - Optimasi performa kode
+claudesql - Generate/perbaiki SQL
+clauderegex - Generate regex
+claudeapi - Generate kode API integration
 apilist - Daftar Gemini API key
 apiset - Pilih Gemini API key
 apiauto - Auto pilih API key terbaik
 apiplus - Tambah Gemini API key
-cfapiplus - Tambah Cloudflare API
-cfapilist - Daftar Cloudflare API
-cfapidel - Hapus Cloudflare API
 gptplus - Tambah GPT API key
 gptlist - Daftar GPT API key
 gptdel - Hapus GPT API key
-gptclr - Hapus riwayat chat GPT
-gptmodels - Daftar model GPT tersedia
-ailist - Status semua AI API
-alive - Cek status bot
+gptmodels - Daftar model GPT
+gptcheck - Cek validitas GPT key
+claudeplus - Tambah Claude API key
+claudelist - Daftar Claude API key
+claudedel - Hapus Claude API key
+claudecheck - Cek validitas Claude key
+cfapiplus - Tambah Cloudflare API
+cfapilist - Daftar Cloudflare API
+cfapidel - Hapus Cloudflare API
+imgset - Konfigurasi image generation
+bananaset - Konfigurasi Banana AI
+speedtest - Test kecepatan server
+broadcast - Broadcast pesan
+addsudo - Tambah sudo user
+delsudo - Hapus sudo user
+sudolist - Lihat daftar sudo user
+restart - Restart bot
+update - Update bot dari repo
 
 ===== CARA SET DI BOTFATHER =====
 1. Buka @BotFather
@@ -107,6 +168,7 @@ alive - Cek status bot
 5. Kirim
 
 CATATAN:
-- User Commands = untuk semua member grup
-- Admin/Sudo Commands = untuk admin dan sudo saja
-- Owner commands tidak perlu didaftarkan di BotFather
+- User Commands = untuk semua member
+- Admin Commands = untuk admin grup
+- Sudo/Owner Commands = untuk sudo dan owner saja
+- Owner commands sensitif tidak perlu didaftarkan (run, exec, env, kill, dll)
