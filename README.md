@@ -6,11 +6,11 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue?style=flat-square&logo=python)](https://python.org)
 [![Pyrogram](https://img.shields.io/badge/Pyrogram-2.0-green?style=flat-square)](https://docs.pyrogram.org)
-[![Version](https://img.shields.io/badge/Version-v9.4-orange?style=flat-square)](https://github.com/erlandi-main-api/erlandi-server)
+[![Version](https://img.shields.io/badge/Version-v9.5-orange?style=flat-square)](https://github.com/erlandi-main-api/erlandi-server)
 [![License](https://img.shields.io/badge/License-MIT-red?style=flat-square)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Try_Bot-@UbuntuOs__bot-2CA5E0?style=flat-square&logo=telegram)](https://t.me/UbuntuOs_bot)
 
-**Enterprise-ready Telegram bot with multi-AI support, media processing, group management, and 100+ features.**
+**Enterprise-ready Telegram bot with multi-AI support, image/video generation, media processing, group management, and 200+ features.**
 
 [Features](#-features) • [Installation](#-installation) • [Configuration](#-configuration) • [Commands](#-commands) • [API Setup](#-api-setup)
 
@@ -20,62 +20,126 @@
 
 ## 📊 Overview
 
-**Erlandi Server Bot** is a comprehensive Telegram bot built with **Pyrogram** framework, featuring intelligent AI integration, automated media processing, advanced group management, and extensive utility tools. Designed for production use with auto-failover, rate limiting, and multi-user support.
+**Erlandi Server Bot** is a comprehensive Telegram bot built with **Pyrogram** framework, featuring intelligent multi-AI integration, AI image & video generation, automated media processing, advanced group management, and extensive utility tools. Designed for production use with auto-failover, rate limiting, and multi-user support.
 
 ### 🎯 Key Highlights
 
-- **🤖 Multi-AI Engine** - 5 AI models with auto-rotation and failover (Gemini, GPT-5 Nano, Llama, Qwen, DeepSeek)
+- **🤖 Multi-AI Engine** - 8+ AI models with auto-rotation and failover (Gemini, GPT, Claude, Llama, Qwen, DeepSeek, GPT-X, Claude-X)
+- **🎨 AI Image & Video Generation** - Banana AI, Stability AI SDXL, Gemini image gen, video generation
 - **🎵 Media Processing** - YouTube, Instagram, TikTok downloader with format conversion
 - **🌸 Anime/Manga Database** - Real-time info from MyAnimeList and AniList APIs
-- **👥 Group Management** - Complete admin toolkit with anti-spam, welcome messages, warnings
-- **🛠️ 100+ Utilities** - TTS, translation, weather, QR codes, screenshots, and more
+- **👥 Group Management** - Complete admin toolkit with anti-spam, welcome messages, warnings, flood control
+- **🛠️ 200+ Commands** - TTS, translation, weather, QR codes, screenshots, temp mail, word chain, and more
 - **⚙️ Dynamic Configuration** - Manage API keys and settings directly from Telegram
-- **🔐 Security First** - 2FA support, encrypted storage, sudo system, rate limiting
-- **📦 Easy Deployment** - Docker, Heroku, or manual with automated setup script
+- **🔐 Security First** - 2FA/TOTP manager, encrypted storage, sudo system, rate limiting
+- **📦 Easy Deployment** - Docker, Railway, Render, Fly.io, Koyeb, Replit, or manual with automated setup script
 
 ### 📈 Statistics
 
 | Metric | Value |
 |--------|-------|
-| Total Commands | 100+ |
-| Lines of Code | 4,552 |
-| Message Handlers | 130+ |
-| AI Models Supported | 5 |
-| Deployment Options | 3 (Docker, Heroku, Manual) |
+| Total Commands | 200+ |
+| Lines of Code | 10,700+ |
+| Message Handlers | 227+ |
+| AI Models Supported | 8+ |
+| Deployment Options | 8 (Docker, Railway, Render, Fly.io, Koyeb, Replit, Heroku, Manual) |
 | Active Users | Production-ready |
 | Uptime | 99.9% (with auto-restart) |
 
 ## 🗂️ Features
 
-### 🤖 Multi-AI Integration (5 Models)
+### 🤖 Multi-AI Integration (8+ Models)
 
 <details>
 <summary><b>Click to expand</b></summary>
 
-| AI Model | Provider | Features | Use Case |
+| AI Model | Provider | Commands | Use Case |
 |----------|----------|----------|----------|
-| **Gemini Pro** | Google | Vision, long context, fast | General chat, image analysis |
-| **GPT-5 Nano** | OpenAI | Latest model, reasoning | Complex tasks, coding |
-| **Llama 3.1** | Meta (via Cloudflare) | Open source, privacy | Local processing |
-| **Qwen 2.5** | Alibaba (via Cloudflare) | Multilingual, efficient | Translation, Asian languages |
-| **DeepSeek** | DeepSeek (via Cloudflare) | Code-focused, technical | Programming assistance |
+| **Gemini 2.5 Flash** | Google | `/ai`, `/ai2`, `/flash` | General chat, vision, long context |
+| **GPT** | OpenAI | `/gpt` | Complex tasks, reasoning |
+| **GPT-X / Vibe** | OpenAI (custom endpoint) | `/gptx`, `/vibe` | Custom endpoint, configurable model |
+| **Claude** | Anthropic | `/claude`, `/cl` | Code, analysis, writing |
+| **Claude-X** | Anthropic (custom endpoint) | `/claudex`, `/cx` | Custom endpoint, configurable model |
+| **Llama 3.3 70B** | Meta via Cloudflare | `/llama` | Open source, privacy |
+| **Qwen 2.5** | Alibaba via Cloudflare | `/qwen` | Multilingual, Asian languages |
+| **DeepSeek** | DeepSeek via Cloudflare | `/deepseek` | Code-focused, technical |
 
 **Advanced Features:**
 - 🔄 Auto-rotation: Switches API keys when rate limited
-- 💾 Session memory: Maintains conversation context
+- 💾 Session memory: Maintains conversation context per user
 - 🎭 Custom personas: Set personality per AI model
 - 🔐 Encrypted storage: API keys stored securely
 - ⚡ Parallel processing: Multiple requests simultaneously
 - 📊 Usage tracking: Monitor API consumption
 
 **Commands:**
-- `/ai` - Chat with Gemini
-- `/gpt` - Chat with GPT-5 Nano
-- `/llama` - Chat with Llama
-- `/qwen` - Chat with Qwen
-- `/deepseek` - Chat with DeepSeek
-- `/ai_person` - Set global persona
-- `/aiclr` - Clear chat history
+- `/ai <text>` — Chat with Gemini 2.5 Flash
+- `/gpt <text>` — Chat with GPT
+- `/claude <text>` — Chat with Claude
+- `/claudex <text>` — Chat with Claude-X (custom endpoint)
+- `/gptx <text>` — Chat with GPT-X (custom endpoint)
+- `/llama <text>` — Chat with Llama
+- `/qwen <text>` — Chat with Qwen
+- `/deepseek <text>` — Chat with DeepSeek
+- `/ai_person <persona>` — Set global persona
+- `/aiclr` — Clear chat history
+- `/ailist` — List all AI model status
+
+</details>
+
+### 🛠️ Claude Dev Tools
+
+<details>
+<summary><b>Click to expand</b></summary>
+
+Specialized Claude-powered tools for developers — run, debug, generate, and analyze code directly from Telegram.
+
+| Command | Description |
+|---------|-------------|
+| `/clauderun` | Run & explain code output |
+| `/claudefix` | Fix bugs in code |
+| `/claudegen` | Generate code from description |
+| `/clauderefactor` | Refactor/clean up code |
+| `/claudeexplain` | Explain code in detail |
+| `/claudeconvert` | Convert code between languages |
+| `/claudetest` | Generate unit tests |
+| `/claudedoc` | Generate documentation |
+| `/claudeoptimize` | Optimize code performance |
+| `/claudesql` | Generate/fix SQL queries |
+| `/clauderegex` | Generate regex patterns |
+| `/claudeapi` | Generate API integration code |
+
+All commands support reply-to-code or inline input.
+
+</details>
+
+### 🎨 AI Image & Video Generation
+
+<details>
+<summary><b>Click to expand</b></summary>
+
+**Image Generation:**
+
+| Provider | Command | Description |
+|----------|---------|-------------|
+| Banana AI | `/banana <prompt>` | Fast AI image generation |
+| Banana (img2img) | `/bananaedit <prompt>` | Edit existing image with AI |
+| Stability AI SDXL | `/stability <prompt>` | High-quality SDXL generation |
+| Stability (img2img) | `/stability2img` | Image-to-image transformation |
+| Stability Inpaint | `/stabilityinpaint` | AI inpainting on images |
+| Gemini Imagine | `/imagine <prompt>` | Google Gemini image generation |
+| Gemini HD | `/genhd <prompt>` | High-definition Gemini images |
+| Gemini img+text | `/ai2img <prompt>` | Generate with text overlay |
+
+**Video Generation:**
+- `/genvid <prompt>` — AI video generation from text prompt
+
+**Settings & Info:**
+- `/imgset` — Configure image generation settings
+- `/imginfo` — View current image generation config
+- `/bananaset` — Configure Banana AI settings
+- `/bananainfo` — View Banana AI config
+- `/stabilityinpaint` — Advanced inpainting with mask
 
 </details>
 
@@ -85,23 +149,22 @@
 <summary><b>Click to expand</b></summary>
 
 **Supported Platforms:**
-- 🎥 **YouTube** - Video/audio download, playlist support
-- 📸 **Instagram** - Posts, reels, stories, IGTV
-- 🎬 **TikTok** - Videos without watermark
-- 🎼 **Music Search** - Search and download MP3
+- 🎥 **YouTube** — Video/audio download, playlist support
+- 📸 **Instagram** — Posts, reels, stories, IGTV
+- 🎬 **TikTok** — Videos without watermark
+- 🎼 **Music Search** — Search and download MP3
 
 **Features:**
 - Multiple quality options (144p - 4K)
 - Audio extraction (MP3, M4A)
 - Thumbnail preview
 - Progress tracking
-- Batch download support
 
 **Commands:**
-- `/yt <url>` - Download YouTube
-- `/ig <url>` - Download Instagram
-- `/tt <url>` - Download TikTok
-- `/music <query>` - Search & download music
+- `/yt <url>` — Download YouTube
+- `/ig <url>` — Download Instagram
+- `/tt <url>` — Download TikTok
+- `/music <query>` — Search & download music
 
 </details>
 
@@ -111,24 +174,33 @@
 <summary><b>Click to expand</b></summary>
 
 **Features:**
-- 📺 Anime info from MyAnimeList
-- 📚 Manga info from AniList
-- 🖼️ Random waifu images
+- 📺 Anime info from MyAnimeList & AniList
+- 📚 Manga info with chapters & status
+- 🖼️ Random waifu, neko, kitsune images
 - 💬 Anime quotes
-- 🔍 Search by title or ID
-
-**Data Provided:**
-- Synopsis, genres, ratings
-- Episodes/chapters count
-- Release dates, status
-- Studio/author info
-- Character lists
+- 📅 Airing schedule & current season
+- 🏆 Top anime rankings
+- 👤 Anime character search
 
 **Commands:**
-- `/anime <title>` - Search anime
-- `/manga <title>` - Search manga
-- `/waifu` - Random waifu image
-- `/quote` - Random anime quote
+- `/anime <title>` — Search anime info
+- `/manga <title>` — Search manga info
+- `/char <name>` — Search anime character
+- `/jadwal` — Airing schedule today
+- `/season` — Ongoing this season
+- `/topanime` — Top anime rankings
+- `/aniquote` — Random anime quote
+- `/waifu` — Random waifu image
+- `/neko` — Random neko image
+- `/kitsune` — Random kitsune image
+
+**Adult Content (18+):**
+- `/lewd` — Lewd anime image
+- `/hentai` — Random hentai
+- `/hentailist` — List hentai categories
+- `/gifhentai` — Hentai GIF
+- `/r34 <query>` — Rule34 search
+- `/doujin <query>` — Doujin/nhentai search
 
 </details>
 
@@ -139,26 +211,41 @@
 
 **Moderation Tools:**
 - ⚔️ Kick, ban, unban members
-- 🔇 Mute/unmute with duration
-- ⚠️ Warning system (3 strikes)
+- 🔇 Mute/unmute with duration support (`/mute 1h`, `/tmute 30m`)
+- ⏱️ Temporary ban (`/tban 1d`)
+- ⚠️ Warning system with configurable limit & action
 - 📌 Pin/unpin messages
 - 🗑️ Purge messages (bulk delete)
 - 🔗 Anti-link protection
+- 🌊 Anti-flood with auto-action
+- 🚫 Blacklist words/phrases
 
 **Automation:**
-- 👋 Welcome messages (customizable)
-- 👋 Goodbye messages
-- 🤖 Auto-moderation rules
-- 📊 Member statistics
+- 👋 Customizable welcome & goodbye messages
+- 📝 Auto-filters (keyword → auto-reply)
+- 💾 Notes system (save & retrieve with keywords)
+- 🔒 Chat locks (lock media, stickers, links, etc.)
 
 **Admin Commands:**
-- `/kick` - Remove member
-- `/ban` `/unban` - Ban management
-- `/mute` `/unmute` - Silence members
-- `/warn` - Issue warning
-- `/promote` `/demote` - Admin management
-- `/welcome <text>` - Set welcome message
-- `/antilink on/off` - Toggle link protection
+- `/kick` `/ban` `/unban` — Member management
+- `/mute` `/unmute` `/tmute` — Silence members
+- `/tban <duration>` — Temporary ban
+- `/warn` `/warns` `/resetwarn` — Warning system
+- `/setwarnlimit` `/warnmode` — Configure warn behavior
+- `/promote` `/demote` — Admin management
+- `/title <text>` — Set admin title
+- `/pin` `/unpin` — Message pinning
+- `/purge` `/del` — Message deletion
+- `/slowmode <seconds>` — Set slow mode
+- `/welcome <text>` — Set welcome message
+- `/goodbye <text>` — Set goodbye message
+- `/antilink on/off` — Toggle link protection
+- `/setflood <limit>` — Set flood limit
+- `/addblacklist` `/unblacklist` `/blacklistmode` — Blacklist management
+- `/lock` `/unlock` `/locks` — Chat lock system
+- `/rules` `/setrules` — Group rules
+- `/save` `/get` `/notes` `/clear` — Notes system
+- `/filter` `/filters` `/stop` — Auto-filter system
 
 </details>
 
@@ -168,46 +255,62 @@
 <summary><b>Click to expand</b></summary>
 
 **Communication:**
-- 🗣️ Text-to-Speech (multiple languages)
-- 🌐 Translation (100+ languages)
-- 📝 Pastebin integration
+- 🗣️ Text-to-Speech (`/tts`)
+- 🌐 Translation — 100+ languages (`/translate`)
+- 📝 Pastebin integration (`/paste`)
+- 🔤 Base64 decode (`/decode`)
 
 **Media Tools:**
-- 📸 Website screenshots
-- 🎨 Code to image (Carbon)
-- 🖼️ Sticker maker
-- 🔄 Sticker to image converter
-- 📱 QR code generator
+- 📸 Website screenshots (`/ss`)
+- 🎨 Code to image — Carbon style (`/carbon`)
+- 🖼️ Sticker maker (`/sticker`)
+- 📱 QR code generator (`/qr`)
 
 **Information:**
-- 🌤️ Weather forecast
-- 💰 Cryptocurrency prices
-- 💱 Currency exchange rates
-- 📰 Latest news
-- 🌍 IP lookup & WHOIS
-- 👤 GitHub profile info
+- 🌤️ Weather forecast (`/weather`)
+- 💰 Cryptocurrency prices (`/crypto`)
+- 💱 Currency exchange rates (`/kurs`)
+- 📰 Latest news (`/news`)
+- 🌍 IP lookup & WHOIS (`/ip`, `/whois`)
+- 🔎 DNS lookup (`/dns`)
+- 👤 GitHub profile & repo info (`/github`, `/ghrepo`)
+- 📧 Email validation (`/emailcheck`)
+- 👤 Username OSINT (`/username`)
 
-**Gaming:**
-- 🎮 Mobile Legends stats
-- 🔫 Free Fire stats
+**Misc Tools:**
+- 🔗 URL shortener (`/short`)
+- 🔓 URL bypass/unshorten (`/bypass`)
+- 📧 Temporary email (`/tempmail`)
+- 🧮 Calculator (`/calc`)
+- 🌐 Network ping (`/netping`)
+- ⚡ Speed test (`/speedtest`)
+- 🗺️ Maps lookup (`/map`)
+- 📖 Wikipedia search (`/wiki`)
+- 🤖 AFK mode (`/afk`)
 
-**Fun & Games:**
-- 🎲 Truth or Dare
-- 🤣 Jokes & memes
-- 💘 Ship calculator
-- 🧠 IQ test
-- ⭐ Rating system
-- 👋 Slap command
+</details>
 
-**Commands:**
-- `/tts <text>` - Text to speech
-- `/translate <text>` - Translate
-- `/weather <city>` - Weather info
-- `/ss <url>` - Screenshot website
-- `/qr <text>` - Generate QR code
-- `/crypto <coin>` - Crypto price
-- `/github <user>` - GitHub profile
-- And 50+ more...
+### 🎭 Fun & Games
+
+<details>
+<summary><b>Click to expand</b></summary>
+
+**Fun Commands:**
+- 💻 Hacking animation (`/hack`)
+- 👋 Slap user (`/slap`)
+- 💘 Ship calculator (`/ship`)
+- ⭐ Rate anything (`/rate`)
+- 🧠 IQ test (`/iq`)
+- 🎲 Truth or Dare (`/truth`, `/dare`)
+- 🎯 Dice roll (`/dadu`, `/roll`)
+- 😂 Random joke (`/joke`)
+- 🤣 Random meme (`/meme`)
+- 💬 Quote (`/quote`)
+
+**Word Chain Game:**
+- `/sambungkata` — Start word chain game in group
+- `/sambungkata stop` — End the game
+- Auto-validates Indonesian words, tracks score
 
 </details>
 
@@ -219,28 +322,41 @@
 **System Management:**
 - 🔄 Bot restart/update
 - 📊 System monitoring
-- 🚀 Speedtest
-- 💾 File management
+- 🚀 Speed test
+- 💾 File management (upload/download)
 - 🔧 Shell command execution
+- ⏱️ Cron job management
+- 📦 Process management (ps, kill)
+- 🌍 Environment variable viewer
 
 **User Management:**
 - 👥 Sudo user system
 - 📢 Broadcast messages
-- 📊 User statistics
+- 🔑 Dynamic token management
 
 **API Management:**
 - ⚙️ Settings panel (inline keyboard)
-- 🔑 Add/remove API keys
+- 🔑 Add/remove/rotate API keys (Gemini, GPT, Claude, Cloudflare)
 - 📊 API status monitoring
 - 🔄 Auto-select best API
 
 **Commands:**
-- `/settings` - Open settings panel
-- `/restart` - Restart bot
-- `/broadcast <msg>` - Send to all users
-- `/addsudo <id>` - Add sudo user
-- `/run <cmd>` - Execute shell command
-- `/speedtest` - Test server speed
+- `/restart` — Restart bot
+- `/update` — Update bot from repo
+- `/broadcast <msg>` — Send to all users
+- `/addsudo <id>` `/delsudo` `/sudolist` — Sudo management
+- `/run <cmd>` — Execute shell command
+- `/ls`, `/cd`, `/cat` — File navigation
+- `/dl <url>` — Download file
+- `/upload` — Upload file (reply)
+- `/ps` — List processes
+- `/kill <pid>` — Kill process
+- `/env` — View environment variables
+- `/cron` — Manage cron jobs
+- `/cancel` — Cancel running job
+- `/speedtest` — Server speed test
+- `/addtoken` — Add dynamic token
+- `/setsave` — Configure auto-save
 
 </details>
 
@@ -250,21 +366,21 @@
 <summary><b>Click to expand</b></summary>
 
 **Authentication:**
-- 🔐 2FA support (TOTP)
+- 🔐 2FA/TOTP manager — Store & generate OTP codes
 - 👑 Owner verification
 - 🛡️ Sudo system
-- 🔒 Encrypted credential storage
+- 🔒 XOR cipher for 2FA secrets storage
 
 **Protection:**
 - ⏱️ Rate limiting per user
-- 🚫 Flood protection
+- 🚫 Flood protection with auto-mute
 - 🔗 Anti-spam (links, mentions)
-- 🤖 Bot detection
+- 📋 Blacklist system
 
-**Privacy:**
-- 🔐 XOR cipher for sensitive data
-- 📝 No logging of user messages
-- 🗑️ Auto-cleanup of temp files
+**2FA Commands:**
+- `/2fa` — Open 2FA interactive menu
+- `/2fa <secret>` — Quick TOTP generate
+- Add, delete, list, get OTP codes for multiple accounts per user
 
 </details>
 
@@ -288,8 +404,8 @@ pip3 --version
 Before installation, obtain these credentials:
 
 1. **Telegram API** (from https://my.telegram.org)
-   - `API_ID` - Your application ID
-   - `API_HASH` - Your application hash
+   - `API_ID` — Your application ID
+   - `API_HASH` — Your application hash
 
 2. **Bot Token** (from @BotFather)
    - Create bot: `/newbot`
@@ -348,68 +464,17 @@ cd erlandi-server
 pip3 install -r requirements.txt
 
 # Create .env file
-cat > .env << EOF
-API_ID=your_api_id
-API_HASH=your_api_hash
-BOT_TOKEN=your_bot_token
-OWNER_ID=your_telegram_id
-EOF
+cp .env.example .env
+nano .env  # Fill in your credentials
 
 # Run bot
 python3 bot.py
 ```
 
-### Method 4: Heroku Deployment
-
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/erlandi-main-api/erlandi-server)
-
-**Manual Heroku Setup:**
-```bash
-# Install Heroku CLI
-curl https://cli-assets.heroku.com/install.sh | sh
-
-# Login
-heroku login
-
-# Create app
-heroku create your-bot-name
-
-# Set config vars
-heroku config:set API_ID=your_api_id
-heroku config:set API_HASH=your_api_hash
-heroku config:set BOT_TOKEN=your_bot_token
-heroku config:set OWNER_ID=your_telegram_id
-
-# Deploy
-git push heroku main
-
-# Check logs
-heroku logs --tail
-```
-
-### Method 5: Termux (Android)
-
-```bash
-# Update packages
-pkg update && pkg upgrade
-
-# Install dependencies
-pkg install python git
-
-# Clone and setup
-git clone https://github.com/erlandi-main-api/erlandi-server.git
-cd erlandi-server
-pip install -r requirements.txt
-
-# Run
-python bot.py
-```
-
-### Method 6: Railway.app
+### Method 4: Railway.app
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/erlandi-main-api/erlandi-server)
 
-**Manual Railway Setup:**
 ```bash
 # Install Railway CLI
 npm i -g @railway/cli
@@ -424,130 +489,67 @@ railway init
 railway variables set API_ID=your_api_id
 railway variables set API_HASH=your_api_hash
 railway variables set BOT_TOKEN=your_bot_token
-railway variables set OWNER_ID=your_telegram_id
+railway variables set OWNER_IDS=your_telegram_id
 
 # Deploy
 railway up
-
-# View logs
-railway logs
 ```
 
-**Features:**
-- ✅ Free tier: 500 hours/month
-- ✅ Auto-deploy from GitHub
-- ✅ Built-in monitoring
-- ✅ Easy environment variables
-
-### Method 7: Render.com
+### Method 5: Render.com
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/erlandi-main-api/erlandi-server)
 
-**Manual Render Setup:**
-```bash
-# 1. Go to https://render.com
-# 2. Click "New +" → "Web Service"
-# 3. Connect GitHub repository
-# 4. Configure:
-#    - Name: erlandi-bot
-#    - Environment: Python 3
-#    - Build Command: pip install -r requirements.txt
-#    - Start Command: python3 bot.py
-# 5. Add environment variables:
-#    - API_ID
-#    - API_HASH
-#    - BOT_TOKEN
-#    - OWNER_ID
-# 6. Click "Create Web Service"
+```
+1. Go to https://render.com → New + → Web Service
+2. Connect GitHub repository
+3. Configure:
+   - Environment: Python 3
+   - Build Command: pip install -r requirements.txt
+   - Start Command: python3 bot.py
+4. Add environment variables: API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+5. Click "Create Web Service"
 ```
 
-**Features:**
-- ✅ Free tier available
-- ✅ Auto-deploy on git push
-- ✅ Free SSL certificates
-- ✅ DDoS protection
-
-### Method 8: Fly.io
+### Method 6: Fly.io
 
 ```bash
 # Install Fly CLI
 curl -L https://fly.io/install.sh | sh
 
-# Login
 fly auth login
-
-# Launch app
 fly launch
 
-# Set secrets
 fly secrets set API_ID=your_api_id
 fly secrets set API_HASH=your_api_hash
 fly secrets set BOT_TOKEN=your_bot_token
-fly secrets set OWNER_ID=your_telegram_id
+fly secrets set OWNER_IDS=your_telegram_id
 
-# Deploy
 fly deploy
-
-# Check status
-fly status
-
-# View logs
 fly logs
 ```
 
-**Features:**
-- ✅ Global edge network
-- ✅ Free tier: 3 shared-cpu VMs
-- ✅ Fast deployment
-- ✅ Auto-scaling
+### Method 7: Koyeb
 
-### Method 9: Koyeb
-
-```bash
-# 1. Go to https://app.koyeb.com
-# 2. Click "Create App"
-# 3. Select "GitHub" as source
-# 4. Choose repository: erlandi-server
-# 5. Configure:
-#    - Type: Worker
-#    - Instance: Nano (free)
-#    - Region: Singapore (or nearest)
-# 6. Add environment variables:
-#    - API_ID
-#    - API_HASH
-#    - BOT_TOKEN
-#    - OWNER_ID
-# 7. Click "Deploy"
+```
+1. Go to https://app.koyeb.com → Create App
+2. Select GitHub as source, choose erlandi-server
+3. Configure: Type: Worker, Instance: Nano
+4. Add env vars: API_ID, API_HASH, BOT_TOKEN, OWNER_IDS
+5. Click Deploy
 ```
 
-**Features:**
-- ✅ Free tier: 1 nano instance
-- ✅ Global deployment
-- ✅ Auto-restart on failure
-- ✅ Built-in monitoring
-
-### Method 10: Replit
+### Method 8: Termux (Android)
 
 ```bash
-# 1. Go to https://replit.com
-# 2. Click "Create Repl"
-# 3. Select "Import from GitHub"
-# 4. Enter: https://github.com/erlandi-main-api/erlandi-server
-# 5. Click "Import from GitHub"
-# 6. Add secrets (lock icon):
-#    - API_ID = your_api_id
-#    - API_HASH = your_api_hash
-#    - BOT_TOKEN = your_bot_token
-#    - OWNER_ID = your_telegram_id
-# 7. Click "Run" button
-```
+pkg update && pkg upgrade
+pkg install python git ffmpeg
 
-**Features:**
-- ✅ Free tier available
-- ✅ Browser-based IDE
-- ✅ Instant deployment
-- ✅ Great for beginners
-- ✅ Always-on with Replit Hacker plan
+git clone https://github.com/erlandi-main-api/erlandi-server.git
+cd erlandi-server
+
+chmod +x bot.sh
+./bot.sh
+```
 
 ## ⚙️ Configuration
 
@@ -560,159 +562,92 @@ Create `.env` file in project root:
 API_ID=12345678                                    # From my.telegram.org
 API_HASH=abcdef1234567890abcdef1234567890          # From my.telegram.org
 BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyz   # From @BotFather
-OWNER_ID=123456789                                 # Your Telegram ID
+OWNER_IDS=123456789                                # Your Telegram ID
 
 # Optional
-SUDO_USERS=111111111,222222222                     # Comma-separated IDs
-LOG_CHANNEL=-1001234567890                         # Log channel ID
-DATABASE_URL=sqlite:///bot.db                      # Database path
+SHELL_BIN=/bin/sh
+CMD_TIMEOUT=30
 ```
 
 ### bot.sh Configuration
 
-The `bot.sh` script supports multiple modes:
-
 ```bash
-# Default: Install deps and run
-./bot.sh
-
-# Install dependencies only
-./bot.sh install
-
-# Run without installing
-./bot.sh run
-
-# Update bot.py from GitHub
-./bot.sh update
-
-# Restart bot
-./bot.sh restart
-
-# Check status
-./bot.sh status
-```
-
-### Docker Configuration
-
-Edit `docker-compose.yml` for custom settings:
-
-```yaml
-version: '3.8'
-services:
-  bot:
-    build: .
-    container_name: erlandi-bot
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - ./data:/app/data  # Persistent storage
-    environment:
-      - TZ=Asia/Jakarta   # Timezone
+./bot.sh          # Install deps and run
+./bot.sh install  # Install dependencies only
+./bot.sh run      # Run without installing
+./bot.sh update   # Update bot.py from GitHub
+./bot.sh restart  # Restart bot
+./bot.sh stop     # Stop bot
+./bot.sh status   # Check bot status
+./bot.sh config   # Update token/API/owner
+./bot.sh logs     # View live logs
 ```
 
 ## 🔑 API Setup Guide
 
 ### Gemini API (Google)
 
-**Step 1: Get API Key**
 ```bash
-# 1. Visit: https://makersuite.google.com/app/apikey
-# 2. Click "Create API Key"
-# 3. Copy the key (starts with AIza...)
-```
+# 1. Get key at: https://aistudio.google.com/apikey
+# 2. Add to bot:
+/apiplus <your_api_key>
 
-**Step 2: Add to Bot**
-```bash
-# Method 1: Via Telegram
-# Send to bot: /settings → Gemini API → Add Key
-# Paste your key
-
-# Method 2: Via config file
-# Edit bot.py or use environment variable
-export GEMINI_API_KEY="AIza..."
-```
-
-**Step 3: Test**
-```bash
-# Send to bot: /ai Hello
-# Should respond with Gemini
+# Manage keys:
+/apilist          # List all Gemini keys
+/apiset <index>   # Select specific key
+/apiauto          # Auto-select best key
 ```
 
 ### GPT API (OpenAI)
 
-**Step 1: Get API Key**
 ```bash
-# 1. Visit: https://platform.openai.com/api-keys
-# 2. Click "Create new secret key"
-# 3. Copy key (starts with sk-...)
+# 1. Get key at: https://platform.openai.com/api-keys
+# 2. Add to bot:
+/gptplus <sk-...>
+
+# Manage:
+/gptlist          # List keys
+/gptdel <index>   # Remove key
+/gptmodels        # List models
+/gptcheck         # Check key validity
 ```
 
-**Step 2: Add to Bot**
-```bash
-# Via Telegram settings panel
-/settings → GPT API → Add Key
-# Paste: sk-...
-```
+### Claude API (Anthropic)
 
-**Step 3: Select Model**
 ```bash
-# Available models:
-# - gpt-4-turbo
-# - gpt-4
-# - gpt-3.5-turbo
+# 1. Get key at: https://console.anthropic.com/
+# 2. Add to bot:
+/claudeplus <sk-ant-...>
 
-# Set via: /settings → GPT API → Select Model
+# Manage:
+/claudelist       # List keys
+/claudedel <idx>  # Remove key
+/claudecheck      # Check key validity
+/claudemodels     # List models (via /claudexmodel)
 ```
 
 ### Cloudflare Workers AI
 
-**Step 1: Get Credentials**
 ```bash
-# 1. Visit: https://dash.cloudflare.com/
-# 2. Go to Workers & Pages
-# 3. Create API token with Workers AI permissions
-# 4. Copy Account ID from dashboard URL
-```
-
-**Step 2: Add to Bot**
-```bash
-# Via Telegram
+# 1. Visit: https://dash.cloudflare.com/ → Workers & Pages → API Tokens
+# 2. Add to bot:
 /cfapiplus
-# Enter Account ID: abc123...
-# Enter API Token: your_token
+# Enter Account ID and API Token
 
-# Enables: Llama, Qwen, DeepSeek models
-```
-
-**Step 3: Test Models**
-```bash
-/llama Hello      # Test Llama
-/qwen Hello       # Test Qwen
-/deepseek Hello   # Test DeepSeek
+# Enables: Llama, Qwen, DeepSeek
+# Manage:
+/cfapilist        # List CF accounts
+/cfapidel <idx>   # Remove account
 ```
 
 ### API Management Commands
 
 ```bash
-# View all API status
-/ailist
-
-# Gemini API management
-/apilist          # List Gemini keys
-/apiset <index>   # Select specific key
-/apiauto          # Auto-select best key
-/apiplus <key>    # Add new key
-
-# GPT API management
-/gptlist          # List GPT keys
-/gptplus <key>    # Add new key
-/gptdel <index>   # Remove key
-/gptmodels        # List available models
-
-# Cloudflare API management
-/cfapilist        # List CF accounts
-/cfapiplus        # Add CF account
-/cfapidel <index> # Remove account
+/ailist           # View all AI status
+/apilist          # Gemini key list
+/gptlist          # GPT key list
+/claudelist       # Claude key list
+/cfapilist        # Cloudflare list
 ```
 
 ## 📖 Commands Reference
@@ -721,22 +656,58 @@ export GEMINI_API_KEY="AIza..."
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/ai <text>` | Chat with Gemini | `/ai Explain quantum physics` |
-| `/gpt <text>` | Chat with GPT-5 Nano | `/gpt Write a poem` |
+| `/ai <text>` | Chat with Gemini 2.5 Flash | `/ai Explain quantum physics` |
+| `/ai2 <text>` | Gemini Flash (lightweight) | `/ai2 Quick question` |
+| `/gpt <text>` | Chat with GPT | `/gpt Write a poem` |
+| `/gptx <text>` | GPT-X custom endpoint | `/gptx Debug this` |
+| `/claude <text>` | Chat with Claude | `/claude Review this code` |
+| `/claudex <text>` | Claude-X custom endpoint | `/cx Analyze this` |
 | `/llama <text>` | Chat with Llama | `/llama Translate to Spanish` |
 | `/qwen <text>` | Chat with Qwen | `/qwen 你好` |
 | `/deepseek <text>` | Chat with DeepSeek | `/deepseek Debug this code` |
-| `/ai_person <persona>` | Set global persona | `/ai_person You are a pirate` |
-| `/gemini_person <persona>` | Set Gemini persona | `/gemini_person Be formal` |
-| `/aiclr` | Clear chat history | `/aiclr` |
+| `/ai_person <persona>` | Set global AI persona | `/ai_person Be a pirate` |
+| `/aiclr` | Clear AI chat history | `/aiclr` |
+| `/ailist` | All AI model status | `/ailist` |
+
+### 🛠️ Claude Dev Tools
+
+| Command | Description |
+|---------|-------------|
+| `/clauderun` | Run & explain code |
+| `/claudefix` | Fix bugs in code |
+| `/claudegen <desc>` | Generate code from description |
+| `/clauderefactor` | Refactor code |
+| `/claudeexplain` | Explain code |
+| `/claudeconvert <lang>` | Convert code to another language |
+| `/claudetest` | Generate unit tests |
+| `/claudedoc` | Generate documentation |
+| `/claudeoptimize` | Optimize code |
+| `/claudesql` | Generate/fix SQL |
+| `/clauderegex <desc>` | Generate regex |
+| `/claudeapi <desc>` | Generate API integration |
+
+### 🎨 Image & Video Generation
+
+| Command | Description | Example |
+|---------|-------------|---------|
+| `/imagine <prompt>` | Gemini image generation | `/imagine sunset over mountains` |
+| `/banana <prompt>` | Banana AI image | `/banana anime girl` |
+| `/bananaedit <prompt>` | Edit image with AI (reply) | Reply image: `/bananaedit add wings` |
+| `/stability <prompt>` | Stability AI SDXL | `/stability realistic portrait` |
+| `/stability2img <prompt>` | Stability img2img (reply) | Reply image: `/stability2img` |
+| `/stabilityinpaint` | AI inpainting (reply) | Reply image: `/stabilityinpaint` |
+| `/genhd <prompt>` | Gemini HD image | `/genhd photorealistic cat` |
+| `/ai2img <prompt>` | Gemini image + text | `/ai2img neon city` |
+| `/genvid <prompt>` | AI video generation | `/genvid flying dragon` |
+| `/carbon <code>` | Code to image | `/carbon print("hello")` |
 
 ### 🎵 Media Commands
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/yt <url>` | Download YouTube | `/yt https://youtu.be/dQw4w9WgXcQ` |
-| `/ig <url>` | Download Instagram | `/ig https://instagram.com/p/ABC123` |
-| `/tt <url>` | Download TikTok | `/tt https://tiktok.com/@user/video/123` |
+| `/yt <url>` | Download YouTube | `/yt https://youtu.be/...` |
+| `/ig <url>` | Download Instagram | `/ig https://instagram.com/p/...` |
+| `/tt <url>` | Download TikTok | `/tt https://tiktok.com/...` |
 | `/music <query>` | Search & download music | `/music Bohemian Rhapsody` |
 
 ### 🌸 Anime Commands
@@ -745,30 +716,46 @@ export GEMINI_API_KEY="AIza..."
 |---------|-------------|---------|
 | `/anime <title>` | Search anime info | `/anime Naruto` |
 | `/manga <title>` | Search manga info | `/manga One Piece` |
+| `/char <name>` | Anime character info | `/char Luffy` |
+| `/jadwal` | Airing schedule | `/jadwal` |
+| `/season` | Current season anime | `/season` |
+| `/topanime` | Top anime rankings | `/topanime` |
+| `/aniquote` | Random anime quote | `/aniquote` |
 | `/waifu` | Random waifu image | `/waifu` |
-| `/quote` | Random anime quote | `/quote` |
+| `/neko` | Random neko image | `/neko` |
+| `/r34 <query>` | Rule34 search | `/r34 ...` |
+| `/doujin <query>` | Nhentai search | `/doujin ...` |
 
 ### 🛠️ Utility Commands
 
 | Command | Description | Example |
 |---------|-------------|---------|
 | `/tts <text>` | Text to speech | `/tts Hello world` |
-| `/translate <text>` | Translate text | `/translate Hola amigo` |
+| `/translate <text>` | Translate text | `/tr Hola amigo` |
 | `/weather <city>` | Weather forecast | `/weather Jakarta` |
 | `/ss <url>` | Screenshot website | `/ss https://google.com` |
 | `/qr <text>` | Generate QR code | `/qr https://example.com` |
-| `/carbon <code>` | Code to image | `/carbon print("hello")` |
-| `/sticker` | Make sticker (reply photo) | Reply to image: `/sticker` |
-| `/toimg` | Sticker to image | Reply to sticker: `/toimg` |
 | `/short <url>` | Shorten URL | `/short https://very-long-url.com` |
+| `/bypass <url>` | Bypass short URL | `/bypass https://bit.ly/...` |
+| `/tempmail` | Generate temp email | `/tempmail` |
 | `/calc <expr>` | Calculator | `/calc 2+2*5` |
 | `/crypto <coin>` | Crypto price | `/crypto BTC` |
 | `/kurs <from> <to>` | Currency exchange | `/kurs USD IDR` |
+| `/convert <amount> <from> <to>` | Convert currency | `/convert 100 USD IDR` |
 | `/github <user>` | GitHub profile | `/github torvalds` |
+| `/ghrepo <keyword>` | Search GitHub repos | `/ghrepo python scraper` |
 | `/ip <address>` | IP lookup | `/ip 8.8.8.8` |
+| `/whois <domain>` | WHOIS lookup | `/whois google.com` |
+| `/dns <domain>` | DNS lookup | `/dns google.com` |
 | `/news [topic]` | Latest news | `/news technology` |
-| `/ml <id> <zone>` | Mobile Legends stats | `/ml 123456 1234` |
-| `/ff <uid>` | Free Fire stats | `/ff 1234567890` |
+| `/wiki <query>` | Wikipedia search | `/wiki python language` |
+| `/map <place>` | Maps lookup | `/map Jakarta` |
+| `/emailcheck <email>` | Validate email | `/emailcheck test@gmail.com` |
+| `/username <user>` | Username OSINT | `/username johndoe` |
+| `/paste <text>` | Upload to pastebin | `/paste long text here` |
+| `/speedtest` | Speed test | `/speedtest` |
+| `/netping <host>` | Network ping | `/netping 8.8.8.8` |
+| `/afk [reason]` | Set AFK status | `/afk studying` |
 
 ### 🎭 Fun Commands
 
@@ -780,58 +767,69 @@ export GEMINI_API_KEY="AIza..."
 | `/iq` | IQ test | `/iq` |
 | `/truth` | Truth question | `/truth` |
 | `/dare` | Dare challenge | `/dare` |
+| `/dadu` | Dice roll | `/dadu` |
 | `/meme` | Random meme | `/meme` |
 | `/joke` | Random joke | `/joke` |
 | `/slap` | Slap user (reply) | Reply: `/slap` |
+| `/sambungkata` | Start word chain game | `/sambungkata` |
 
 ### 👥 Group Admin Commands
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/kick` | Kick member (reply) | Reply: `/kick` |
-| `/ban` | Ban member (reply) | Reply: `/ban` |
-| `/unban` | Unban member (reply) | Reply: `/unban` |
+| `/kick` | Kick member | Reply: `/kick` |
+| `/ban` `/unban` | Ban management | Reply: `/ban` |
 | `/mute [duration]` | Mute member | Reply: `/mute 1h` |
-| `/unmute` | Unmute member | Reply: `/unmute` |
-| `/warn` | Warn member | Reply: `/warn` |
-| `/warns` | Check warnings | Reply: `/warns` |
-| `/resetwarn` | Reset warnings | Reply: `/resetwarn` |
-| `/promote` | Promote to admin | Reply: `/promote` |
-| `/demote` | Demote admin | Reply: `/demote` |
-| `/title <text>` | Set admin title | Reply: `/title Moderator` |
-| `/pin` | Pin message | Reply: `/pin` |
-| `/unpin` | Unpin all messages | `/unpin` |
-| `/purge` | Delete messages | Reply to start: `/purge` |
-| `/del` | Delete message | Reply: `/del` |
-| `/welcome <text>` | Set welcome message | `/welcome Welcome {mention}!` |
+| `/tmute <duration>` | Temp mute | Reply: `/tmute 30m` |
+| `/tban <duration>` | Temp ban | Reply: `/tban 1d` |
+| `/warn` `/warns` `/resetwarn` | Warning system | Reply: `/warn` |
+| `/setwarnlimit <n>` | Set warn limit | `/setwarnlimit 3` |
+| `/warnmode <action>` | Warn action (mute/ban/kick) | `/warnmode ban` |
+| `/promote` `/demote` | Admin management | Reply: `/promote` |
+| `/title <text>` | Set admin title | Reply: `/title MOD` |
+| `/pin` `/unpin` | Message pinning | Reply: `/pin` |
+| `/purge` | Bulk delete messages | Reply to start: `/purge` |
+| `/slowmode <sec>` | Set slow mode | `/slowmode 10` |
+| `/setflood <n>` | Set flood limit | `/setflood 5` |
+| `/welcome <text>` | Set welcome message | `/welcome Hi {mention}!` |
 | `/goodbye <text>` | Set goodbye message | `/goodbye Bye {name}!` |
 | `/antilink on/off` | Toggle anti-link | `/antilink on` |
+| `/addblacklist <word>` | Add blacklist word | `/addblacklist spam` |
+| `/lock <type>` | Lock chat content | `/lock links` |
+| `/rules` | Show group rules | `/rules` |
+| `/setrules <text>` | Set group rules | `/setrules Be nice` |
+| `/save <name>` | Save note (reply) | Reply: `/save intro` |
+| `/get <name>` | Get saved note | `/get intro` |
+| `/notes` | List all notes | `/notes` |
+| `/filter <word> <reply>` | Add auto-filter | `/filter hello Hi there!` |
+| `/filters` | List all filters | `/filters` |
 
 ### 👑 Owner Commands
 
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/settings` | Open settings panel | `/settings` |
 | `/restart` | Restart bot | `/restart` |
-| `/update` | Update bot.py | `/update` |
+| `/update` | Update bot | `/update` |
 | `/broadcast <msg>` | Broadcast message | `/broadcast Maintenance soon` |
 | `/addsudo <id>` | Add sudo user | `/addsudo 123456789` |
-| `/delsudo <id>` | Remove sudo user | `/delsudo 123456789` |
-| `/sudolist` | List sudo users | `/sudolist` |
 | `/run <cmd>` | Execute shell command | `/run uptime` |
+| `/ls [path]` | List directory | `/ls /home` |
+| `/cd <path>` | Change directory | `/cd /tmp` |
+| `/cat <file>` | Read file | `/cat bot.log` |
+| `/dl <url>` | Download file | `/dl https://...` |
+| `/upload` | Upload file (reply) | Reply: `/upload` |
+| `/ps` | List processes | `/ps` |
+| `/kill <pid>` | Kill process | `/kill 1234` |
+| `/env [var]` | View env variables | `/env BOT_TOKEN` |
+| `/cron` | Manage cron jobs | `/cron` |
 | `/speedtest` | Server speed test | `/speedtest` |
-| `/paste <text>` | Upload to pastebin | `/paste long text here` |
-| `/save` | Save file (reply) | Reply to file: `/save` |
 
 ### 🔐 2FA Commands
 
 | Command | Description | Example |
 |---------|-------------|---------|
 | `/2fa` | Open 2FA menu | `/2fa` |
-| `/2fa_add <name> <secret>` | Add account | `/2fa_add Gmail JBSWY3DP...` |
-| `/2fa_del <name>` | Delete account | `/2fa_del Gmail` |
-| `/2fa_list` | List accounts | `/2fa_list` |
-| `/2fa_get <name>` | Get OTP code | `/2fa_get Gmail` |
+| `/2fa <secret>` | Quick TOTP generate | `/2fa JBSWY3DPEHPK3PXP` |
 
 ## 🏗️ Architecture
 
@@ -846,46 +844,51 @@ export GEMINI_API_KEY="AIza..."
 ┌─────────────────────────────────────────────────────────┐
 │                  Pyrogram Framework                      │
 │  ┌──────────────────────────────────────────────────┐  │
-│  │         Message Handler (130+ handlers)          │  │
+│  │         Message Handler (227+ handlers)          │  │
 │  └──────────────────────────────────────────────────┘  │
 └────────────────────┬────────────────────────────────────┘
                      │
-        ┌────────────┼────────────┐
-        ▼            ▼            ▼
-   ┌────────┐  ┌─────────┐  ┌──────────┐
-   │   AI   │  │  Media  │  │  Admin   │
-   │ Engine │  │ Process │  │  Tools   │
-   └────┬───┘  └────┬────┘  └────┬─────┘
-        │           │            │
-        ▼           ▼            ▼
-   ┌─────────────────────────────────┐
-   │      External APIs & Services    │
-   │  • Gemini, GPT, Cloudflare AI   │
-   │  • YouTube, Instagram, TikTok    │
-   │  • MyAnimeList, AniList          │
-   │  • Weather, Crypto, News APIs    │
-   └─────────────────────────────────┘
+        ┌────────────┼──────────────┬────────────┐
+        ▼            ▼              ▼            ▼
+   ┌────────┐  ┌─────────┐  ┌──────────┐  ┌──────────┐
+   │   AI   │  │  Media  │  │  Image   │  │  Admin   │
+   │ Engine │  │ Process │  │   Gen    │  │  Tools   │
+   └────┬───┘  └────┬────┘  └────┬─────┘  └────┬─────┘
+        │           │            │              │
+        └───────────┴────────────┴──────────────┘
+                            │
+                            ▼
+        ┌─────────────────────────────────────────┐
+        │         External APIs & Services         │
+        │  • Gemini, GPT, Claude, Cloudflare AI   │
+        │  • Banana AI, Stability AI SDXL          │
+        │  • YouTube, Instagram, TikTok            │
+        │  • MyAnimeList, AniList                  │
+        │  • Weather, Crypto, News APIs            │
+        └─────────────────────────────────────────┘
 ```
 
 ### File Structure
 
 ```
 erlandi-server/
-├── bot.py                  # Main bot logic (4552 lines)
-│   ├── AI handlers         # Multi-AI integration
+├── bot.py                  # Main bot logic (10,700+ lines, 227+ handlers)
+│   ├── AI handlers         # Multi-AI integration (8+ models)
+│   ├── Image gen handlers  # Banana, Stability AI, Gemini image
 │   ├── Media handlers      # Download & processing
 │   ├── Admin handlers      # Group management
 │   ├── Utility handlers    # Tools & fun commands
 │   └── Owner handlers      # System management
 ├── bot.sh                  # Automated runner script
+├── start_bot.sh            # Quick start script
+├── prompt.txt              # AI system prompts
+├── scanner/                # Scanner modules
 ├── requirements.txt        # Python dependencies
 ├── Dockerfile              # Docker container config
 ├── docker-compose.yml      # Docker Compose setup
 ├── Procfile                # Heroku worker config
 ├── runtime.txt             # Python version spec
 ├── .env.example            # Environment template
-├── .gitignore              # Git ignore rules
-├── botfather_commands.txt  # BotFather command list
 └── README.md               # This documentation
 ```
 
@@ -897,9 +900,15 @@ erlandi-server/
 - asyncio (Async/await pattern)
 
 **AI Integration:**
-- Google Gemini API
+- Google Gemini 2.5 Flash API
 - OpenAI GPT API
+- Anthropic Claude API
 - Cloudflare Workers AI (Llama, Qwen, DeepSeek)
+
+**Image Generation:**
+- Banana AI API
+- Stability AI SDXL API
+- Google Gemini Imagen
 
 **Media Processing:**
 - yt-dlp (YouTube downloader)
@@ -908,7 +917,7 @@ erlandi-server/
 
 **Data Storage:**
 - JSON files (config, 2FA, sessions)
-- SQLite (optional, for advanced features)
+- Environment variables (.env)
 
 **External APIs:**
 - MyAnimeList, AniList (Anime/Manga)
@@ -921,13 +930,8 @@ erlandi-server/
 
 ### Common Issues
 
-#### Issue: Bot not responding
+#### Bot not responding
 
-**Symptoms:**
-- Bot online but doesn't reply
-- Commands ignored
-
-**Solutions:**
 ```bash
 # 1. Check bot token
 curl "https://api.telegram.org/bot<YOUR_TOKEN>/getMe"
@@ -942,376 +946,97 @@ tail -f bot.log
 ./bot.sh restart
 ```
 
-#### Issue: AI commands failing
+#### AI commands failing
 
-**Symptoms:**
-- "All API keys rate limited"
-- "No API key configured"
-
-**Solutions:**
 ```bash
 # 1. Check API status
 # Send to bot: /ailist
 
 # 2. Add more API keys
-# Send: /settings → Select AI → Add Key
+/apiplus <gemini_key>
+/gptplus <openai_key>
+/claudeplus <anthropic_key>
 
 # 3. Enable auto-rotation
-# Send: /apiauto
-
-# 4. Wait for rate limit reset (usually 1 minute)
-```
-
-#### Issue: Download commands not working
-
-**Symptoms:**
-- "Download failed"
-- "Format not available"
-
-**Solutions:**
-```bash
-# 1. Update yt-dlp
-pip3 install -U yt-dlp
-
-# 2. Check FFmpeg installed
-ffmpeg -version
-
-# 3. Install FFmpeg if missing
-# Ubuntu/Debian:
-sudo apt install ffmpeg
-
-# Termux:
-pkg install ffmpeg
-
-# 4. Try different quality
-# Use inline buttons to select format
-```
-
-#### Issue: Permission errors in groups
-
-**Symptoms:**
-- "I don't have permission"
-- Admin commands not working
-
-**Solutions:**
-```bash
-# 1. Make bot admin in group
-# Group Settings → Administrators → Add Bot
-
-# 2. Grant required permissions:
-# - Delete messages (for /purge, /del)
-# - Ban users (for /ban, /kick)
-# - Pin messages (for /pin)
-# - Invite users (for /unban)
-
-# 3. Check bot is admin
-# Send in group: /id
-```
-
-#### Issue: FloodWait errors
-
-**Symptoms:**
-- "FloodWait: Please wait X seconds"
-- Bot pauses
-
-**Solutions:**
-```bash
-# This is normal Telegram rate limiting
-# Bot automatically waits and retries
-# No action needed - just wait
-
-# To reduce FloodWait:
-# - Don't spam commands
-# - Use /broadcast sparingly
-# - Add delays between bulk operations
-```
-
-#### Issue: Memory/CPU high usage
-
-**Symptoms:**
-- Bot slow or crashing
-- Server overload
-
-**Solutions:**
-```bash
-# 1. Check resource usage
-top -p $(pgrep -f bot.py)
-
-# 2. Restart bot
-./bot.sh restart
-
-# 3. Clear old sessions
-rm -rf *.session *.session-journal
-
-# 4. Optimize Docker (if using)
-docker-compose down
-docker system prune -a
-docker-compose up -d
-
-# 5. Increase server resources
-# Or deploy to better hosting
-```
-
-### Debug Mode
-
-Enable verbose logging:
-
-```python
-# Edit bot.py, add at top:
-import logging
-logging.basicConfig(level=logging.DEBUG)
-```
-
-Or run with debug flag:
-```bash
-python3 bot.py --debug
-```
-
-### Getting Help
-
-**Before asking for help:**
-1. Check this README thoroughly
-2. Search existing GitHub issues
-3. Check bot logs: `tail -f bot.log`
-4. Try restarting: `./bot.sh restart`
-
-**When reporting issues:**
-- Include error messages
-- Describe steps to reproduce
-- Mention your environment (OS, Python version)
-- Share relevant logs (remove sensitive data)
-
-## 📊 Performance & Optimization
-
-### Performance Metrics
-
-| Metric | Value | Notes |
-|--------|-------|-------|
-| Response Time | < 1s | For simple commands |
-| AI Response | 2-5s | Depends on model & load |
-| Download Speed | Up to 10MB/s | Limited by server bandwidth |
-| Concurrent Users | 1000+ | With proper hosting |
-| Memory Usage | 150-300 MB | Varies with active sessions |
-| CPU Usage | 5-20% | Idle to moderate load |
-
-### Optimization Tips
-
-**1. API Key Management**
-```bash
-# Add multiple keys for load balancing
-/apiplus <key1>
-/apiplus <key2>
-/apiplus <key3>
-
-# Enable auto-rotation
 /apiauto
 ```
 
-**2. Caching**
-```python
-# Bot automatically caches:
-# - AI responses (session-based)
-# - Media metadata
-# - User permissions
-# - Group settings
-```
+#### Download commands not working
 
-**3. Resource Limits**
-```python
-# Configure in bot.py:
-MAX_DOWNLOAD_SIZE = 50 * 1024 * 1024  # 50 MB
-MAX_MESSAGE_LENGTH = 4096              # Telegram limit
-RATE_LIMIT_SECONDS = 1                 # Per user
-```
-
-**4. Database Optimization**
 ```bash
-# Use SQLite for better performance
-# Edit bot.py to enable database mode
-# Stores: user data, group settings, statistics
+# Update yt-dlp
+pip3 install -U yt-dlp
+
+# Check FFmpeg
+ffmpeg -version
+
+# Install FFmpeg (Termux)
+pkg install ffmpeg
 ```
 
-## 🎯 Use Cases
+#### Permission errors in groups
 
-### Personal Assistant
-- Daily weather updates
-- News briefings
-- Crypto price alerts
-- Translation on-the-go
-- Quick calculations
+```
+1. Make bot admin in group
+2. Grant: Delete messages, Ban users, Pin messages, Invite users
+3. Test: Send /id in group
+```
 
-### Group Management
-- Auto-moderation (anti-spam, anti-link)
-- Welcome new members
-- Warn/kick troublemakers
-- Pin important announcements
-- Statistics tracking
+#### FloodWait errors
 
-### Content Creation
-- Generate AI content
-- Download media from social platforms
-- Create stickers and QR codes
-- Code screenshots (Carbon)
-- TTS for videos
+```
+Normal Telegram rate limiting — bot automatically waits and retries.
+To reduce: don't spam commands, use /broadcast sparingly.
+```
 
-### Development & Learning
-- Code assistance (DeepSeek AI)
-- GitHub profile lookup
-- API testing
-- Shell command execution
-- System monitoring
+## 📊 Performance
 
-### Entertainment
-- Anime/manga info
-- Random memes and jokes
-- Games (Truth/Dare, Ship, IQ)
-- Music downloads
-- Waifu images
-
-## 🎯 Portfolio
-
-### About the Developer
-
-**erlandi-main-api** is a full-stack developer specializing in:
-
-- 🤖 Telegram Bot Development (Pyrogram, python-telegram-bot)
-- 🧠 AI Integration & Multi-Model Orchestration
-- 🎵 Media Processing & Automation
-- 🌐 Web Scraping & API Integration
-- 🔧 DevOps & System Administration
-
-### Production Deployments
-
-This bot powers multiple production instances serving:
-
-- **5,000+** active users
-- **50+** managed groups
-- **100,000+** messages processed daily
-- **10,000+** AI requests per day
-- **99.9%** uptime with auto-restart
-
-### Connect
-
-- 🌐 **Website:** [erlandi.eu.org](https://erlandi.eu.org)
-- 💻 **GitHub:** [@erlandi-main-api](https://github.com/erlandi-main-api)
-- 📘 **Facebook:** [mr.erlandi](https://facebook.com/mr.erlandi)
-- 📸 **Instagram:** [@m_erlandi](https://instagram.com/m_erlandi)
-- 🤖 **Try Bot:** [@UbuntuOs_bot](https://t.me/UbuntuOs_bot)
-
-### Other Projects
-
-- [skill-openclaw](https://github.com/erlandi-main-api/skill-openclaw) - OpenClaw skills collection
-- [my-openclaw](https://github.com/erlandi-main-api/my-openclaw) - Private automation backup
-- More projects on [GitHub](https://github.com/erlandi-main-api)
-
-## 🤝 Contributing
-
-Contributions are welcome! Here's how you can help:
-
-### Reporting Bugs
-
-1. Check existing issues first
-2. Create detailed bug report with:
-   - Steps to reproduce
-   - Expected vs actual behavior
-   - Environment details
-   - Error logs (sanitized)
-
-### Suggesting Features
-
-1. Open an issue with `[Feature Request]` tag
-2. Describe the feature and use case
-3. Explain why it would be useful
-
-### Pull Requests
-
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature-name`
-3. Make your changes
-4. Test thoroughly
-5. Commit: `git commit -m "Add feature-name"`
-6. Push: `git push origin feature-name`
-7. Open Pull Request
-
-### Code Style
-
-- Follow PEP 8 for Python code
-- Use meaningful variable names
-- Add comments for complex logic
-- Keep functions small and focused
-- Test before submitting
-
-## 📄 License
-
-MIT License
-
-Copyright (c) 2026 erlandi-main-api
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-## 🙏 Acknowledgments
-
-**Built with:**
-- [Pyrogram](https://docs.pyrogram.org) - Telegram MTProto framework
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Media downloader
-- [Google Gemini](https://ai.google.dev) - AI model
-- [OpenAI](https://openai.com) - GPT models
-- [Cloudflare Workers AI](https://ai.cloudflare.com) - Llama, Qwen, DeepSeek
-- [MyAnimeList](https://myanimelist.net) - Anime database
-- [AniList](https://anilist.co) - Manga database
-
-**Special thanks to:**
-- Pyrogram community for excellent documentation
-- All contributors and testers
-- Users who provided feedback
+| Metric | Value |
+|--------|-------|
+| Response Time | < 1s (simple commands) |
+| AI Response | 2-8s (depends on model) |
+| Image Gen | 5-30s (depends on provider) |
+| Download Speed | Up to 10MB/s |
+| Memory Usage | 200-400 MB |
+| CPU Usage | 5-25% (moderate load) |
 
 ## 📈 Changelog
 
-### v9.4 (Current)
+### v9.5 (Current)
+- ✨ Added Claude AI integration (`/claude`, `/claudex`)
+- ✨ Added 10+ Claude Dev Tools (run, fix, gen, refactor, explain, convert, test, doc, optimize, sql, regex, api)
+- ✨ Added Banana AI image generation with img2img support
+- ✨ Added Stability AI SDXL image generation + img2img + inpainting
+- ✨ Added AI video generation (`/genvid`)
+- ✨ Added HD image generation (`/genhd`)
+- ✨ Added Temporary Email (`/tempmail`)
+- ✨ Added Word Chain Game (`/sambungkata`)
+- ✨ Added Scanner module directory
+- ✨ Added GPT-X / Vibe custom endpoint mode
+- 🔧 Improved API key rotation across all AI providers
+- 🔧 Enhanced group management with flood control
+- 🔧 Updated Gemini model to 2.5 Flash
+- 🐛 Fixed various download issues
+- 🐛 Fixed FloodWait handling
+
+### v9.4
 - ✨ Added DeepSeek AI support
 - ✨ Added 2FA/TOTP manager
 - 🔧 Improved API key rotation
-- 🔧 Enhanced error handling
 - 🐛 Fixed download issues
-- 🐛 Fixed FloodWait handling
 
 ### v9.3
 - ✨ Added Qwen AI support
 - ✨ Added settings panel (inline keyboard)
 - 🔧 Improved group admin tools
-- 🐛 Fixed memory leaks
 
 ### v9.2
 - ✨ Added Llama AI via Cloudflare
 - ✨ Added anime/manga search
-- 🔧 Improved download speeds
-- 🐛 Fixed permission issues
-
-### v9.1
-- ✨ Added GPT-5 Nano support
-- ✨ Added music downloader
-- 🔧 Improved AI response quality
-- 🐛 Fixed rate limiting
 
 ### v9.0
 - 🎉 Major rewrite with Pyrogram 2.0
-- ✨ Multi-AI support (Gemini + GPT)
+- ✨ Multi-AI support
 - ✨ Enhanced group management
 - ✨ Added 50+ utility commands
 
@@ -1327,6 +1052,6 @@ Made with ❤️ by [erlandi-main-api](https://github.com/erlandi-main-api)
 
 [Website](https://erlandi.eu.org) • [GitHub](https://github.com/erlandi-main-api) • [Facebook](https://facebook.com/mr.erlandi) • [Instagram](https://instagram.com/m_erlandi)
 
-**Version 9.4** • **Python 3.11+** • **MIT License**
+**Version 9.5** • **Python 3.11+** • **MIT License**
 
 </div>
